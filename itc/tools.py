@@ -241,3 +241,10 @@ def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
     if cause == Cause.MISSING_IN_BOOKS:
         return None if me.kind == "gstr2b" else "MISSING_IN_BOOKS is only for invoices absent from our books."
     return None
+
+
+def impossible(ds: Dataset, case: Case, cause: str, seen: set[str]) -> bool:
+    """True if a cause fails the guardrail even when every record seen so far is cited for it."""
+    if cause == Cause.SPLIT_INVOICE:  # depends on citing exactly the right rows
+        return False
+    return guard(ds, case, {"cause": cause, "evidence_ids": sorted(seen)}, seen) is not None

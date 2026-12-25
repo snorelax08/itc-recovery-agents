@@ -22,7 +22,7 @@ from .domain import CAUSES, Cause, Dataset
 from .llm import LLM, Reply
 from .matcher import Case, owner
 from .rules import rules_for
-from .tools import SPECS, ToolBox, complete_evidence, guard, ids_in
+from .tools import SPECS, ToolBox, complete_evidence, guard, ids_in, impossible
 
 MAX_CALLS = 14
 MAX_TOKENS = 40_000
@@ -71,14 +71,14 @@ Start with "Dear <supplier>,". Say which invoice, what is wrong in the supplier'
 Add one sentence on why it matters: we cannot use the tax credit until it is fixed.
 Use only the facts given, in plain words. Write invoice numbers exactly as given. Do not invent amounts, dates, names or deadlines, and do not mention our internal checks. No subject line. End with "Regards, Accounts team"."""
 
-def answer_schema(ids: list[str]) -> dict:
-    """The server enforces this shape, so the model can only cite ids that a tool returned."""
+def answer_schema(ids: list[str], ruled_out: list[str] | None = None) -> dict:
+    """The server enforces this shape: only ids a tool returned, and no cause the records have ruled out."""
     return {
         "type": "object",
         "properties": {
             "mistake_admitted_by": {"type": "string", "enum": ["supplier", "our_team", "nobody"]},
             "reason": {"type": "string", "maxLength": 300},
-            "cause": {"type": "string", "enum": [c.value for c in Cause]},
+            "cause": {"type": "string", "enum": [c.value for c in Cause if c.value not in (ruled_out or [])]},
             "evidence_ids": {"type": "array", "items": {"type": "string", "enum": ids}, "maxItems": 5},
         },
         "required": ["mistake_admitted_by", "reason", "cause", "evidence_ids"],
@@ -107,6 +107,7 @@ class State(TypedDict, total=False):
     seconds: float
     rounds: int
     fixes: int
+    ruled_out: list[str]
     draft: str
     done: bool
 
@@ -216,7 +217,7 @@ class Team:
         return {**self._spend(s, r), "finding": f, "next": "guard", "seq": self._record(s, "investigator", "finding", f, r)}
 
     def _ask_for_answer(self, messages: list[dict], s: State) -> tuple[dict, Reply]:
-        r = self.llm.chat(messages, schema=answer_schema([self.case.subject_id, *s["seen"]]), max_tokens=350)
+        r = self.llm.chat(messages, schema=answer_schema([self.case.subject_id, *s["seen"]], s.get("ruled_out")), max_tokens=350)
         v = _json(r.text)
         ids = v.get("evidence_ids")
         f = {"cause": v.get("cause"), "evidence_ids": [str(i) for i in ids] if isinstance(ids, list) else [],
@@ -247,10 +248,13 @@ class Team:
         if s["fixes"] >= 2:
             f = escalate(f"Two answers failed the evidence check. Last problem: {problem}")
             return {"finding": f, "next": "stop", "seq": seq}
+        missing = CORE_TOOLS - {f["tool"] for f in s["facts"]}
+        cause, out = s["finding"]["cause"], list(s.get("ruled_out", []))
+        if not missing and cause and impossible(self.ds, self.case, cause, set(s["seen"])):
+            out.append(cause)
         said = {"role": "assistant", "content": json.dumps(s["finding"], ensure_ascii=False)}
         msg = {"role": "user", "content": f"Rejected: {problem} Think again; another cause may fit better."}
-        missing = CORE_TOOLS - {f["tool"] for f in s["facts"]}
-        return {"messages": [*s["messages"], said, msg], "next": "look" if missing else "fix", "fixes": s["fixes"] + 1,
+        return {"messages": [*s["messages"], said, msg], "ruled_out": out, "next": "look" if missing else "fix", "fixes": s["fixes"] + 1,
                 "problem": problem, "rounds": min(s["rounds"], MAX_TOOL_ROUNDS - 1), "seq": seq}  # fmt: skip
 
     def draft(self, s: State) -> dict:

@@ -5,7 +5,7 @@ from itc.agents import Team, answer_schema, build, message_problem, template_mes
 from itc.domain import Cause
 from itc.llm import Reply
 from itc.matcher import reconcile
-from itc.tools import NAMES, ToolBox, complete_evidence, guard, ids_in
+from itc.tools import NAMES, ToolBox, complete_evidence, guard, ids_in, impossible
 
 
 def case_of(dev, kind):
@@ -181,3 +181,14 @@ def test_notes_are_never_added_for_the_agent(dev):
     case = case_of(dev, "other_gstin")
     ids = complete_evidence(ds, case, {"cause": "REPORTED_UNDER_OTHER_GSTIN", "evidence_ids": []}, true_evidence(dev, case))
     assert ids and not any(i.startswith("N") for i in ids)
+
+
+def test_the_true_cause_is_never_ruled_out(dev):
+    ds, key, _ = dev
+    for case in reconcile(ds).cases:
+        assert not impossible(ds, case, key[case.subject_id]["cause"], true_evidence(dev, case)), key[case.subject_id]
+
+
+def test_ruled_out_causes_leave_the_menu():
+    menu = answer_schema(["PR-1"], ["HELD_IN_IMS"])["properties"]["cause"]["enum"]
+    assert "HELD_IN_IMS" not in menu and len(menu) == len(Cause) - 1
