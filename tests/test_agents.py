@@ -3,6 +3,7 @@ from conftest import Scripted, call, finding, oracle, say
 
 from itc.agents import Team, answer_schema, build, message_problem, template_message
 from itc.domain import Cause
+from itc.llm import Reply
 from itc.matcher import reconcile
 from itc.tools import NAMES, ToolBox, complete_evidence, guard, ids_in
 
@@ -79,34 +80,49 @@ def test_unsupported_answer_is_sent_back_then_escalated(dev):
     assert "draft" not in state
 
 
-def test_supervisor_retries_after_an_objection_then_accepts(dev):
+def disagreement(dev, decision):
+    """The investigator blames the supplier; the blind second opinion blames our team."""
+    case = case_of(dev, "books_amount")
+    ids = [*case.related, *case.note_ids]
+    return run(dev, "books_amount", [
+        say(brief="Compare amounts."), call("search_gstr2b", "read_notes"), say(x="ready"),
+        finding("SUPPLIER_REPORTING_ERROR", ids), finding("BOOKS_ENTRY_ERROR", ids, "our_team"),
+        decision, Reply(text="unusable draft"),
+    ], mode="supervisor")  # fmt: skip
+
+
+def test_second_opinion_is_blind(dev):
+    _, _, _, llm = disagreement(dev, say(why="w", decision="neither"))
+    assert "SUPPLIER_REPORTING_ERROR" not in llm.seen[4][1]["content"]
+
+
+def test_supervisor_can_side_with_either_analyst(dev):
+    causes = {disagreement(dev, say(why="w", decision=d))[0]["finding"]["cause"] for d in "AB"}
+    assert causes == {"SUPPLIER_REPORTING_ERROR", "BOOKS_ENTRY_ERROR"}
+
+
+def test_supervisor_passes_unsettled_cases_to_a_person(dev):
+    state, *_ = disagreement(dev, say(why="Both possible.", decision="neither"))
+    assert state["finding"]["escalated"] and "draft" not in state
+
+
+def test_unsupported_second_opinion_is_ignored(dev):
+    case = case_of(dev, "books_amount")
+    ids = [*case.related, *case.note_ids]
+    state, log, *_ = run(dev, "books_amount", [
+        say(brief="b"), call("search_gstr2b", "read_notes"), say(x="ready"),
+        finding("BOOKS_ENTRY_ERROR", ids, "our_team"), finding("HELD_IN_IMS", []),
+    ], mode="supervisor")  # fmt: skip
+    assert state["finding"]["cause"] == "BOOKS_ENTRY_ERROR" and log[-1][2] == "ignored"
+
+
+@pytest.mark.parametrize("kind", ["ims_held_claims_filed", "books_number", "restyled"])
+def test_guard_knows_when_the_supplier_did_report_it(dev, kind):
     ds, _, _ = dev
-    case = case_of(dev, "books_amount")
-    ids = [*case.related, *case.note_ids]
-    state, log, _, llm = run(dev, "books_amount", [
-        say(brief="Compare amounts."),
-        call("search_gstr2b", "read_notes", "get_filing_status"), say(x="ready"),
-        finding("SUPPLIER_REPORTING_ERROR", ids),
-        say(problem="Our own team admits the mistake.", verdict="disagree", better_cause="BOOKS_ENTRY_ERROR"),
-        say(why="Checker is right.", decision="retry", instruction="Read who wrote the note."),
-        say(x="ready"),
-        finding("BOOKS_ENTRY_ERROR", ids, "our_team"),
-        say(problem="none", verdict="agree", better_cause="BOOKS_ENTRY_ERROR"),
-    ], mode="supervisor")  # fmt: skip
-    assert state["finding"]["cause"] == "BOOKS_ENTRY_ERROR"
-    assert "Read who wrote the note" in llm.seen[-3][-1]["content"]
-
-
-def test_supervisor_escalates_when_they_keep_disagreeing(dev):
-    case = case_of(dev, "books_amount")
-    ids = [*case.related, *case.note_ids]
-    answer = finding("SUPPLIER_REPORTING_ERROR", ids)
-    no = say(problem="wrong side", verdict="disagree", better_cause="BOOKS_ENTRY_ERROR")
-    state, *_ = run(dev, "books_amount", [
-        say(brief="b"), call("search_gstr2b", "read_notes", "get_filing_status"), say(x=1), answer, no,
-        say(why="w", decision="retry", instruction="i"), say(x=1), answer, no,
-    ], mode="supervisor")  # fmt: skip
-    assert state["finding"]["escalated"]
+    case = case_of(dev, kind)
+    seen = true_evidence(dev, case)
+    fs = [i for i in seen if i.startswith("FS")]
+    assert "did report" in guard(ds, case, {"cause": "INVOICE_NOT_REPORTED", "evidence_ids": fs}, seen)
 
 
 def test_budget_stops_an_endless_case(dev):

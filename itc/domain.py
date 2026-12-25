@@ -47,22 +47,22 @@ CAUSES: dict[Cause, CauseInfo] = {
     ),
     Cause.INVOICE_NOT_REPORTED: CauseInfo(
         "supplier",
-        "Supplier filed on time but left this invoice out, or reported it as a retail (B2C) sale.",
+        "Supplier filed on time but left this invoice out, or put it under retail (B2C) sales without our GST number.",
         "Ask the supplier to add the invoice through GSTR-1A or the next GSTR-1.",
     ),
     Cause.REPORTED_UNDER_OTHER_GSTIN: CauseInfo(
         "supplier",
-        "Supplier reported it against a different GSTIN of the buyer or another buyer.",
+        "A note says the supplier reported it to another buyer: our other branch, a sister company, or another customer.",
         "Ask the supplier to amend the recipient GSTIN.",
     ),
     Cause.SUPPLIER_REPORTING_ERROR: CauseInfo(
         "supplier",
-        "Supplier reported a wrong amount or invoice number; the books are right.",
+        "GSTR-2B shows this invoice with a wrong amount or number, and the supplier admits the mistake.",
         "Ask the supplier to amend the invoice.",
     ),
     Cause.BOOKS_ENTRY_ERROR: CauseInfo(
         "us",
-        "Our books have a wrong amount, invoice number or GSTIN; the supplier is right.",
+        "GSTR-2B is right. Our books have a wrong amount, number or GSTIN, and our team admits it or the GSTIN shows it.",
         "Correct the purchase entry.",
     ),
     Cause.CREDIT_NOTE_ADJUSTMENT: CauseInfo(
@@ -71,7 +71,7 @@ CAUSES: dict[Cause, CauseInfo] = {
         "Book the invoice and the credit note separately.",
     ),
     Cause.DUPLICATE_BOOKING: CauseInfo(
-        "us", "The same bill was entered twice in our books.", "Reverse the second entry; do not claim it."
+        "us", "The same bill was entered twice in our books, maybe with its number written differently. GSTR-2B has it once.", "Reverse the second entry; do not claim it."
     ),
     Cause.HELD_IN_IMS: CauseInfo(
         "us",
@@ -89,7 +89,7 @@ CAUSES: dict[Cause, CauseInfo] = {
         "Find the bill and book it, or reject it in IMS if it is not ours.",
     ),
     Cause.INSUFFICIENT_EVIDENCE: CauseInfo(
-        "human", "The records do not show which side is wrong.", "A person must check the paper invoice."
+        "human", "Amounts or numbers differ and nobody admits the mistake, so the records do not show who is wrong.", "A person must check the paper invoice."
     ),
 }
 

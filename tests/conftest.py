@@ -24,8 +24,8 @@ def call(*names):
     return Reply(tool_calls=[{"id": f"c-{n}", "name": n, "args": {}} for n in names], tokens_in=100, tokens_out=10, seconds=0.01)
 
 
-def finding(cause, ids, blames="supplier"):
-    return say(who_made_the_mistake=blames, reason="r", cause=cause, evidence_ids=ids)
+def finding(cause, ids, admitted_by="supplier"):
+    return say(mistake_admitted_by=admitted_by, reason="r", cause=cause, evidence_ids=ids)
 
 
 def say(**value):
@@ -55,14 +55,12 @@ def oracle(ds):
     def reply(messages, tools, schema):
         if schema and "brief" in schema["properties"]:
             return say(brief="Check the filing record first.")
-        if schema and "verdict" in schema["properties"]:
-            return say(problem="none", verdict="agree", better_cause="NO_ISSUE")
         if schema:  # the investigator's answer
             row_id = json.loads(messages[1]["content"].split("The row: ")[1].split("\n")[0])["id"]
             c = cases[row_id]
             if any("Rejected:" in str(m.get("content")) for m in messages):
                 return finding("INSUFFICIENT_EVIDENCE", [])
-            return finding(str(c.rule_cause), c.rule_evidence)
+            return finding(str(c.rule_cause), c.rule_evidence, "our_team" if c.rule_cause == "BOOKS_ENTRY_ERROR" else "supplier")
         if tools is None:
             return Reply(text="Dear supplier, no invoice number here.", tokens_in=50, tokens_out=20)
         done = [t["function"]["name"] for m in messages for t in m.get("tool_calls", [])]

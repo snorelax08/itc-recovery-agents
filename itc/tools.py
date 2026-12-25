@@ -216,9 +216,21 @@ def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
             return f"{cause} needs the GSTR-2B row that disagrees with our entry."
         if not notes and all(b.gstin == me.gstin for b in b2b):
             return f"{cause} needs a note that says which side made the mistake. If there is none, it is insufficient."
-        if finding.get("blames") == "nobody_says" and all(b.gstin == me.gstin for b in b2b):
-            return f"You said no note names who is at fault, so {cause} is not proven."
+        needs = "our_team" if cause == Cause.BOOKS_ENTRY_ERROR else "supplier"
+        if finding.get("admitted_by") not in (None, needs) and all(b.gstin == me.gstin for b in b2b):
+            return f"{cause} needs an admission by {needs}, but you said: admitted by {finding['admitted_by']}."
         return None
+    # Records that rule out "the supplier never reported it to us".
+    held = [i for i in ds.ims if i.gstin == me.gstin and normalise(i.number) == normalise(me.number)
+            and i.extra.lower() in ("pending", "rejected")]  # fmt: skip
+    twin = next((b for b in ds.gstr2b if b.gstin == me.gstin and same_amounts(b, me)
+                 and (b.gstin, normalise(b.number)) not in booked), None)  # fmt: skip
+    if cause in (Cause.INVOICE_NOT_REPORTED, Cause.REPORTED_UNDER_OTHER_GSTIN):
+        if held:
+            return f"Our own team marked this invoice {held[0].extra} in IMS ({held[0].id}), so the supplier did report it."
+        if twin:
+            return (f"The supplier did report this amount to us, as {twin.number} ({twin.id}). "
+                    "So the question is whose invoice number is wrong, or whether it is only written differently.")  # fmt: skip
     if cause == Cause.REPORTED_UNDER_OTHER_GSTIN:
         return None if notes else "REPORTED_UNDER_OTHER_GSTIN needs a note that says so."
     if cause == Cause.INVOICE_NOT_REPORTED:

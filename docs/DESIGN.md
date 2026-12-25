@@ -14,10 +14,10 @@ An accountant at a small or mid-size Indian business who compares the purchase r
 ## Agents
 | Part | Job | Uses a model? |
 |---|---|---|
-| Supervisor | Briefs the investigator; settles disputes (accept, retry, escalate) | Yes, only when there is a real choice |
-| Investigator | Calls five read-only tools, then submits a cause with evidence ids | Yes |
+| Supervisor | Briefs the investigator; settles disagreements, or passes them to a person | Yes, only when there is a real choice |
+| Investigator | Calls five read-only tools, then answers in a fixed format that can only cite records it has seen | Yes |
 | Guardrail | Checks ids exist, were seen, and support the cause | No |
-| Evidence checker | Challenges the answer | Yes |
+| Evidence checker | Answers the same case blind, as a second opinion | Yes |
 | Drafter | Writes the supplier message | Yes, then code blocks unknown figures |
 
 The single-agent version is the same without the supervisor and checker. Model, tools, guardrail, drafter and budget are identical, so the comparison isolates the extra agents.

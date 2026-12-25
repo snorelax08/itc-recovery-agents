@@ -130,8 +130,10 @@ function stepLine(s) {
     brief: () => p.brief, finding: () => `${CAUSE[p.cause] || p.cause}. ${p.reason || ""}`,
     tool_request: () => "Asked for " + p.tools.map((t) => t.name.replaceAll("_", " ")).join(", "),
     results: () => "Returned " + p.results.map((r) => r.tool.replaceAll("_", " ")).join(", "),
-    passed: () => "The cited rows support this answer.", rejected: () => p.problem, agreed: () => "Agreed with the answer.",
-    objection: () => p.problem, decision: () => `${{ accept: "Kept the answer", retry: "Asked for another look", escalate: "Passed it to a person" }[p.decision] || "Decided"}. ${p.why || ""}`,
+    passed: () => "The cited rows support this answer.", rejected: () => p.problem, agreed: () => "Looked at the records without seeing the first answer, and reached the same cause.",
+    ignored: () => `Suggested “${CAUSE[p.cause] || p.cause}”, but the records do not support it, so it was ignored.`,
+    objection: () => `Reached a different cause: ${CAUSE[p.cause] || p.cause}. ${p.reason || ""}`,
+    decision: () => `${{ "first answer": "Kept the first answer", "second opinion": "Went with the second opinion", neither: "Passed it to a person" }[p.chose]}. ${p.why || ""}`,
     escalated: () => p.reason, stopped: () => p.reason, ready: () => "Had enough facts to answer.",
     message: () => p.replaced_by_template ? `Draft had a problem (${p.replaced_by_template}), so the safe template was used.` : "Wrote the message.",
   }[s.kind];
