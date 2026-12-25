@@ -1,0 +1,45 @@
+"""Loads a recorded evaluation run, so the app can be explored without a model."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .loader import load
+from .matcher import Case, owner, rupees_at_stake
+from .rules import rules_for
+from .runner import _finish, _rule_finding, start
+from .store import Store
+
+ROOT = Path(__file__).resolve().parent.parent
+RECORDED = ROOT / "demo" / "recorded_run.json"
+SAMPLE = ROOT / "demo" / "inputs"
+
+
+def import_recorded(store: Store, path: Path = RECORDED, folder: Path = SAMPLE) -> str | None:
+    if not path.exists() or any(r["status"] == "recorded" for r in store.runs()):
+        return None
+    from .agents import template_message
+
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    ds = load(folder)
+    run = start(store, str(folder), doc["mode"], doc["model"])
+    saved = {c["id"]: c for c in doc["cases"]}
+    for row in store.cases(run):
+        case = Case(**row["data"])
+        old = saved.get(case.id)
+        if old:
+            f = {**old["finding"], "rules": [c["id"] for c in rules_for(old["cause"])]}
+            store.set_case(run, case.id, status="done", answered_by=doc["mode"], cause=old["cause"], owner=owner(old["cause"]),
+                           rupees=rupees_at_stake(ds, case, old["cause"]), finding=f, calls=old["calls"],
+                           tokens=old["tokens"], seconds=old["seconds"], draft=old["draft"] or "",
+                           draft_status="waiting" if old["draft"] else None)  # fmt: skip
+            for s in old["steps"]:
+                store.add_step(run, case.id, s["seq"], s["actor"], s["kind"], s["payload"], s["tokens"], s["seconds"])
+        else:
+            f = _rule_finding(case)
+            store.add_step(run, case.id, 1, "rules", "finding", f)
+            message = template_message(ds, case, f["cause"]) if owner(f["cause"]) == "supplier" else ""
+            _finish(store, run, ds, case, "rules", f, message)
+    store.set_run(run, status="recorded")
+    return run

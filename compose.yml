@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://itc:${POSTGRES_PASSWORD:-local-only}@db:5432/itc
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-qwen3:4b-instruct}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["uploads:/app/var"]
+    depends_on: { db: { condition: service_healthy } }
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: itc, POSTGRES_DB: itc, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-local-only}" }
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "itc"], interval: 2s, retries: 20 }
+volumes: { pg: {}, uploads: {} }

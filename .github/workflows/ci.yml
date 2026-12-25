@@ -25,3 +25,17 @@ jobs:
       - run: pytest -q
         env:
           TEST_POSTGRES_URL: postgresql://postgres:test@localhost:5432/postgres
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - name: Use it end to end on Postgres
+        run: |
+          id=$(curl -sf -X POST 'http://127.0.0.1:8000/api/runs/sample?mode=rules' | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          for i in $(seq 30); do
+            s=$(curl -sf "http://127.0.0.1:8000/api/runs/$id" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')
+            [ "$s" = done ] && exit 0; sleep 1
+          done
+          docker compose logs app; exit 1
