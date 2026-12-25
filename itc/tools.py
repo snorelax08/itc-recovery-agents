@@ -31,13 +31,13 @@ def _spec(name: str, description: str, **props) -> dict:
     }
 
 
-GSTIN = {"supplier_gstin": {"type": "string", "description": "Leave out to use the case's supplier."}}
+GSTIN = {"supplier_gstin": {"type": "string", "description": "Optional. Default: this case's supplier."}}
 SPECS = [
     _spec("search_gstr2b", "Find what the supplier reported: invoices and credit notes in GSTR-2B.", **GSTIN),
     _spec("search_books", "Find entries in our own purchase register for this supplier.", **GSTIN),
-    _spec("get_ims_actions", "See if OUR team marked this supplier's invoices Pending or Rejected in IMS.", **GSTIN),
-    _spec("get_filing_status", "See whether and when the supplier filed GSTR-1, and the GSTR-2B cut-off date.", **GSTIN),
-    _spec("read_notes", "Read messages from the supplier and remarks by our accounts team.", **GSTIN),
+    _spec("get_ims_actions", "See if OUR team marked this supplier's invoices Pending or Rejected in IMS."),
+    _spec("get_filing_status", "See whether and when the supplier filed GSTR-1, and the GSTR-2B cut-off date."),
+    _spec("read_notes", "Read messages from the supplier and remarks by our accounts team."),
 ]
 SUBMIT = {
     "type": "function",
@@ -109,13 +109,18 @@ class ToolBox:
         for b in self.ds.books:
             if b.gstin == gstin and b.id != me.id:
                 taken[normalise(b.number)] = b.id
-        out = []
+        out, settled = [], 0
         for r in self._rank(case, rows, 5) + other[:2]:
             d = self._describe(case, r)
             if normalise(r.number) in taken:
+                if d["compared_with_case"]["taxable"] != "same":
+                    settled += 1  # belongs to another entry and looks nothing like this case
+                    continue
                 d["already_matched_to_our_entry"] = taken[normalise(r.number)]
             out.append(d)
         result = {"invoices": out, "credit_notes": [r.brief() for r in cns[:3]]}
+        if settled:
+            result["other_invoices"] = f"{settled} more from this supplier, each matching another entry of ours."
         loose = [r for r in rows if normalise(r.number) not in taken]
         if len(loose) >= 2 and close(sum(r.taxable for r in loose), me.taxable):
             result["note"] = f"{' + '.join(r.id for r in loose)} add up to the case amount."
@@ -123,7 +128,9 @@ class ToolBox:
 
     def search_books(self, case: Case, gstin: str) -> dict:
         rows = [r for r in self.ds.books if r.gstin == gstin and r.id != case.subject_id]
-        return {"our_other_entries": [self._describe(case, r) for r in self._rank(case, rows, 5)]}
+        same = [r for r in rows if close(r.taxable, self.ds.index[case.subject_id].taxable)]
+        return {"entries_with_the_same_amount": [self._describe(case, r) for r in same[:3]],
+                "other_entries": len(rows) - len(same)}  # fmt: skip
 
     def get_ims_actions(self, case: Case, gstin: str) -> dict:
         rows = [r for r in self.ds.ims if r.gstin == gstin]

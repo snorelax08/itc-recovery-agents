@@ -114,6 +114,8 @@ def process(store: Store, run_id: str, llm: LLM | None = None, tools: ToolBox | 
                 continue
             _finish(store, run_id, ds, case, mode, state["finding"], state.get("draft", ""),
                     calls=state.get("calls", 0), tokens=state.get("tokens", 0), seconds=state.get("seconds", 0.0))  # fmt: skip
+            log.info("%s %s calls=%s tokens=%s seconds=%s", case.id, state["finding"]["cause"], state.get("calls"),
+                     state.get("tokens"), state.get("seconds"))  # fmt: skip
     left = [c for c in store.cases(run_id) if c["status"] != "done"]
     status = "done" if not left else "stopped"
     store.set_run(run_id, status=status)

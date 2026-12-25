@@ -27,6 +27,7 @@ class LLM:
 
         self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=600, max_retries=0)
         self.model, self.temperature, self.seed = model, temperature, seed
+        self.served_as = os.getenv("LLM_SERVED_AS") or model  # a local alias with its own thread settings
 
     @classmethod
     def from_env(cls) -> LLM | None:
@@ -44,7 +45,7 @@ class LLM:
              max_tokens: int = 400) -> Reply:  # fmt: skip
         import openai
 
-        kw: dict = {"model": self.model, "messages": messages, "temperature": self.temperature,
+        kw: dict = {"model": self.served_as, "messages": messages, "temperature": self.temperature,
                     "seed": self.seed, "max_tokens": max_tokens}  # fmt: skip
         if tools:
             kw["tools"] = tools

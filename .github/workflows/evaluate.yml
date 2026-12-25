@@ -27,7 +27,7 @@ jobs:
       LLM_MODEL: ${{ inputs.model }}
       OLLAMA_CONTEXT_LENGTH: "8192"
       OLLAMA_KEEP_ALIVE: "3h"
-      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_NUM_PARALLEL: "2"
       OUT: ${{ inputs.split }}-${{ matrix.mode }}-r${{ matrix.repeat }}-s${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,10 @@ jobs:
           sudo systemctl stop ollama || true
           nohup ollama serve > ollama.log 2>&1 &
           for i in $(seq 30); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
-          ollama pull "$LLM_MODEL"
+          ollama pull "$LLM_MODEL" > /dev/null 2>&1
+          printf 'FROM %s\nPARAMETER num_thread %s\nPARAMETER num_ctx 8192\n' "$LLM_MODEL" "$(nproc)" > Modelfile
+          ollama create itc-eval -f Modelfile > /dev/null 2>&1
+          echo "LLM_SERVED_AS=itc-eval" >> "$GITHUB_ENV"
           nproc; free -g; ollama show "$LLM_MODEL" | head -12
       - name: Run
         env:
