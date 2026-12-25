@@ -14,7 +14,7 @@ jobs:
           curl -fsSL https://ollama.com/install.sh | sh; sudo systemctl stop ollama || true
           nohup ollama serve > ollama.log 2>&1 & sleep 5
           for m in ${{ inputs.models }}; do
-            ollama pull -q $m
+            ollama pull $m > /dev/null 2>&1 || continue
             for t in 1 2; do
               python3 - "$m" "$t" <<'P'
           import json, sys, urllib.request, random
