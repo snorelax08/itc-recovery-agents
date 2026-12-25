@@ -1,0 +1,28 @@
+name: model speed
+on:
+  workflow_dispatch:
+    inputs:
+      models: { type: string, default: "qwen3:4b-instruct qwen3:1.7b" }
+permissions: { contents: read }
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          lscpu | grep -E 'Model name|^CPU\(s\)|Thread|avx512|Flags' | cut -c1-120; lscpu | grep -o 'avx512[a-z_]*\|amx[a-z_0-9]*' | sort -u | tr '\n' ' '
+          curl -fsSL https://ollama.com/install.sh | sh; sudo systemctl stop ollama || true
+          nohup ollama serve > ollama.log 2>&1 & sleep 5
+          for m in ${{ inputs.models }}; do
+            ollama pull -q $m
+            for t in 1 2; do
+              python3 - "$m" "$t" <<'P'
+          import json, sys, urllib.request, random
+          m, t = sys.argv[1], int(sys.argv[2])
+          words = " ".join(random.choice("invoice supplier filed return credit amount books note tax row".split()) for _ in range(900))
+          b = json.dumps({"model": m, "prompt": words + " Summarise.", "stream": False, "options": {"num_thread": t, "num_predict": 60, "num_ctx": 4096}}).encode()
+          r = json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:11434/api/generate", b), timeout=900))
+          print("SPEED", m, "threads", t, "prefill tok/s", round(r["prompt_eval_count"]/r["prompt_eval_duration"]*1e9,1), "gen tok/s", round(r["eval_count"]/r["eval_duration"]*1e9,1))
+          P
+            done
+          done

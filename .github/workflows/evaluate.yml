@@ -11,7 +11,7 @@ on:
       shard_count: { type: string, default: "2" }
       limit: { type: string, default: "0", description: "cases per shard, 0 for all" }
 permissions:
-  contents: read
+  contents: write  # saves raw results to the eval-raw branch
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -50,9 +50,18 @@ jobs:
           SPLIT: ${{ inputs.split }}
           LIMIT: ${{ inputs.limit }}
         run: python -m eval.evaluate --split "$SPLIT" --mode "$MODE" --repeat "$REPEAT" --shard "$SHARD" --limit "$LIMIT" --out "results/raw/$OUT.json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "${{ env.OUT }}", path: results/raw, retention-days: 30 }
+      - name: Save raw results to the eval-raw branch
+        run: |
+          mkdir -p /tmp/raw && cp results/raw/*.json /tmp/raw/
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          for i in $(seq 12); do
+            rm -rf /tmp/b && git clone -q --depth 1 -b eval-raw "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" /tmp/b \
+              || { mkdir -p /tmp/b && cd /tmp/b && git init -q -b eval-raw && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" && cd -; }
+            mkdir -p "/tmp/b/$GITHUB_RUN_ID" && cp /tmp/raw/*.json "/tmp/b/$GITHUB_RUN_ID/"
+            cd /tmp/b && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "$OUT" \
+              && git push -q origin eval-raw && exit 0
+            cd - ; sleep $((RANDOM % 8 + 2))
+          done; exit 1
   retrieval:
     if: inputs.split == 'dev'
     runs-on: ubuntu-latest
@@ -72,5 +81,3 @@ jobs:
           for i in $(seq 30); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
           ollama pull "$EMBED_MODEL"
           python -m eval.retrieval
-      - uses: actions/upload-artifact@v4
-        with: { name: retrieval, path: results/retrieval.json }
