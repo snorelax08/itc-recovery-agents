@@ -72,6 +72,12 @@ def notes_for(ds: Dataset, row: Row, settled: set[tuple[str, str]]) -> list:
     return out
 
 
+# Official records settle these whatever anyone writes, so notes do not send them to a model.
+RECORD_DECIDES = {
+    Cause.HELD_IN_IMS, Cause.SUPPLIER_NOT_FILED, Cause.FILED_AFTER_CUTOFF, Cause.CREDIT_NOTE_ADJUSTMENT,
+    Cause.SPLIT_INVOICE, Cause.DUPLICATE_BOOKING,
+}  # fmt: skip
+
 KEYWORDS = [
     (r"your .*(gstin|registration|branch|entity|office)|other gstin", Cause.REPORTED_UNDER_OTHER_GSTIN),
     (r"we typed|on our side|entered here|mistake by us|typing mistake", Cause.BOOKS_ENTRY_ERROR),
@@ -101,7 +107,7 @@ def _investigate(ds: Dataset, row: Row, matched_books: dict[str, Row], free: lis
 
     def done(cause: Cause, sure: bool, related: list[str], why: str, evidence: list[str] | None = None) -> Case:
         case.rule_cause = cause
-        case.rule_confident = sure and not notes
+        case.rule_confident = sure and (not notes or cause in RECORD_DECIDES)
         case.related = related
         case.rule_evidence = [row.id, *(evidence if evidence is not None else related)]
         case.summary = why

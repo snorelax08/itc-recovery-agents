@@ -52,7 +52,7 @@ CAUSES: dict[Cause, CauseInfo] = {
     ),
     Cause.REPORTED_UNDER_OTHER_GSTIN: CauseInfo(
         "supplier",
-        "A note says the supplier reported it to another buyer: our other branch, a sister company, or another customer.",
+        "A note says the supplier reported it to another buyer: our other branch, a sister company, or another customer. Not for retail (B2C) sales.",
         "Ask the supplier to amend the recipient GSTIN.",
     ),
     Cause.SUPPLIER_REPORTING_ERROR: CauseInfo(

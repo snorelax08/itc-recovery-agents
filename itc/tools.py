@@ -138,7 +138,7 @@ class ToolBox:
 
 def ids_in(value) -> set[str]:
     if isinstance(value, dict):
-        own = {value["id"]} if isinstance(value.get("id"), str) else set()
+        own = {value[k] for k in ("id", "already_matched_to_our_entry") if isinstance(value.get(k), str)}
         return own.union(*(ids_in(v) for v in value.values())) if value else own
     if isinstance(value, list):
         return set().union(*(ids_in(v) for v in value)) if value else set()
@@ -155,6 +155,15 @@ def complete_evidence(ds: Dataset, case: Case, finding: dict, seen: set[str]) ->
         Cause.SUPPLIER_NOT_FILED: "FS", Cause.FILED_AFTER_CUTOFF: "FS", Cause.INVOICE_NOT_REPORTED: "FS",
         Cause.REPORTED_UNDER_OTHER_GSTIN: "FS",
     }.get(finding.get("cause"))  # fmt: skip
+    me: Row = ds.index[case.subject_id]
+    booked = {(r.gstin, normalise(r.number)) for r in ds.books if r.id != me.id}
+    if finding.get("cause") in (Cause.BOOKS_ENTRY_ERROR, Cause.SUPPLIER_REPORTING_ERROR):
+        ids += [b.id for b in ds.gstr2b if b.id in seen and b.id not in ids and b.gstin == me.gstin
+                and (b.gstin, normalise(b.number)) not in booked
+                and (normalise(b.number) == normalise(me.number) or same_amounts(b, me))]  # fmt: skip
+    if finding.get("cause") == Cause.DUPLICATE_BOOKING:
+        ids += [r.id for r in ds.books if r.id in seen and r.id not in ids and r.id != me.id and same_amounts(r, me)
+                and r.gstin == me.gstin]  # fmt: skip
     if want:
         ids += [i for i in sorted(seen) if i.startswith(want) and i not in ids and ds.index[i].gstin == case.supplier_gstin]
     return ids
