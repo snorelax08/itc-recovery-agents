@@ -132,7 +132,7 @@ function stepLine(s) {
     results: () => "Returned " + p.results.map((r) => r.tool.replaceAll("_", " ")).join(", "),
     passed: () => "The cited rows support this answer.", rejected: () => p.problem, agreed: () => "Agreed with the answer.",
     objection: () => p.problem, decision: () => `${{ accept: "Kept the answer", retry: "Asked for another look", escalate: "Passed it to a person" }[p.decision] || "Decided"}. ${p.why || ""}`,
-    escalated: () => p.reason, stopped: () => p.reason, no_tool_call: () => "Replied without using a tool, so it was asked again.",
+    escalated: () => p.reason, stopped: () => p.reason, ready: () => "Had enough facts to answer.",
     message: () => p.replaced_by_template ? `Draft had a problem (${p.replaced_by_template}), so the safe template was used.` : "Wrote the message.",
   }[s.kind];
   const who = s.actor[0].toUpperCase() + s.actor.slice(1);

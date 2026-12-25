@@ -49,7 +49,7 @@ def test_tool_call_and_retry_after_outage(server):
     queue += [(503, {}), answer(**tool('{"a": 1}'))]
     r = llm.chat([{"role": "user", "content": "hi"}], tools=[{"type": "function", "function": {"name": "t", "parameters": {}}}])
     assert r.tool_calls == [{"id": "1", "name": "t", "args": {"a": 1}}] and (r.tokens_in, r.tokens_out) == (7, 2)
-    assert len(got) == 2 and got[1]["seed"] == 3
+    assert len(got) == 2 and (got[0]["seed"], got[1]["seed"]) == (3, 1003)
 
 
 def test_broken_arguments_do_not_crash(server):

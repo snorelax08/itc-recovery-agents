@@ -1,10 +1,10 @@
 import pytest
-from conftest import Scripted, call, oracle, say
+from conftest import Scripted, call, finding, oracle, say
 
-from itc.agents import Team, build, message_problem, template_message
+from itc.agents import Team, answer_schema, build, message_problem, template_message
 from itc.domain import Cause
 from itc.matcher import reconcile
-from itc.tools import NAMES, ToolBox, guard, ids_in
+from itc.tools import NAMES, ToolBox, complete_evidence, guard, ids_in
 
 
 def case_of(dev, kind):
@@ -61,19 +61,20 @@ def test_single_agent_gathers_evidence_and_writes_to_the_supplier(dev):
     case = case_of(dev, "not_filed_claims_filed")
     fs = next(f.id for f in ds.filings if f.gstin == case.supplier_gstin)
     state, log, _, _ = run(dev, "not_filed_claims_filed", [
-        call("get_filing_status"),
-        call("submit_finding", cause="SUPPLIER_NOT_FILED", evidence_ids=[fs], reason="Not filed."),
+        call("get_filing_status"), say(x="ready"),
+        finding("SUPPLIER_NOT_FILED", []),  # the filing record is attached by code
         say(x=1),  # unusable draft
     ])  # fmt: skip
     assert state["finding"]["cause"] == "SUPPLIER_NOT_FILED"
     assert ds.index[case.subject_id].number in state["draft"]  # fell back to the safe template
-    assert [a[1] for a in log] == ["investigator", "tools", "investigator", "guardrail", "drafter"]
-    assert state["calls"] == 3 and state["tokens"] == 330
+    assert [a[1] for a in log] == ["investigator", "tools", "investigator", "investigator", "guardrail", "drafter"]
+    assert state["calls"] == 4 and state["tokens"] == 440
+    assert state["finding"]["evidence_ids"] == [fs]
 
 
 def test_unsupported_answer_is_sent_back_then_escalated(dev):
-    bad = call("submit_finding", cause="HELD_IN_IMS", evidence_ids=[], reason="guess")
-    state, log, _, _ = run(dev, "not_filed_claims_filed", [bad, bad, bad])
+    bad = finding("HELD_IN_IMS", [])
+    state, log, _, _ = run(dev, "not_filed_claims_filed", [say(x=1), bad, say(x=1), bad, say(x=1), bad])
     assert state["finding"]["cause"] == Cause.INSUFFICIENT_EVIDENCE and state["finding"]["escalated"]
     assert "draft" not in state
 
@@ -84,31 +85,32 @@ def test_supervisor_retries_after_an_objection_then_accepts(dev):
     ids = [*case.related, *case.note_ids]
     state, log, _, llm = run(dev, "books_amount", [
         say(brief="Compare amounts."),
-        call("search_gstr2b"), call("read_notes"),
-        call("submit_finding", cause="SUPPLIER_REPORTING_ERROR", evidence_ids=ids, reason="supplier wrong"),
+        call("search_gstr2b", "read_notes", "get_filing_status"), say(x="ready"),
+        finding("SUPPLIER_REPORTING_ERROR", ids),
         say(problem="Our own team admits the mistake.", verdict="disagree", better_cause="BOOKS_ENTRY_ERROR"),
         say(why="Checker is right.", decision="retry", instruction="Read who wrote the note."),
-        call("submit_finding", cause="BOOKS_ENTRY_ERROR", evidence_ids=ids, reason="our typing error"),
+        say(x="ready"),
+        finding("BOOKS_ENTRY_ERROR", ids, "our_team"),
         say(problem="none", verdict="agree", better_cause="BOOKS_ENTRY_ERROR"),
     ], mode="supervisor")  # fmt: skip
     assert state["finding"]["cause"] == "BOOKS_ENTRY_ERROR"
-    assert "Read who wrote the note" in llm.seen[-2][-1]["content"]
+    assert "Read who wrote the note" in llm.seen[-3][-1]["content"]
 
 
 def test_supervisor_escalates_when_they_keep_disagreeing(dev):
     case = case_of(dev, "books_amount")
     ids = [*case.related, *case.note_ids]
-    answer = call("submit_finding", cause="SUPPLIER_REPORTING_ERROR", evidence_ids=ids, reason="x")
+    answer = finding("SUPPLIER_REPORTING_ERROR", ids)
     no = say(problem="wrong side", verdict="disagree", better_cause="BOOKS_ENTRY_ERROR")
     state, *_ = run(dev, "books_amount", [
-        say(brief="b"), call("search_gstr2b"), call("read_notes"), answer, no,
-        say(why="w", decision="retry", instruction="i"), answer, no,
+        say(brief="b"), call("search_gstr2b", "read_notes", "get_filing_status"), say(x=1), answer, no,
+        say(why="w", decision="retry", instruction="i"), say(x=1), answer, no,
     ], mode="supervisor")  # fmt: skip
     assert state["finding"]["escalated"]
 
 
 def test_budget_stops_an_endless_case(dev):
-    state, *_ = run(dev, "books_amount", lambda *a: call("read_notes"))
+    state, *_ = run(dev, "books_amount", lambda m, tools, schema: call("read_notes") if tools else finding("HELD_IN_IMS", []))
     assert state["finding"]["escalated"] and state["calls"] <= 14
 
 
@@ -143,3 +145,23 @@ def test_every_kind_runs_to_an_answer(dev, mode):
         team = Team(ds, case, Scripted(oracle(ds)), ToolBox(ds), lambda *a: None)
         state = build(mode, team).invoke({"seq": 0}, {"recursion_limit": 60})
         assert state["finding"]["cause"] in set(Cause)
+
+
+def test_answers_can_only_cite_what_was_seen():
+    assert answer_schema(["PR-1", "2B-2"])["properties"]["evidence_ids"]["items"]["enum"] == ["PR-1", "2B-2"]
+
+
+def test_second_copy_is_not_waved_through(dev):
+    """A copy of a bill has a look-alike in GSTR-2B, but that row already belongs to the first entry."""
+    ds, _, _ = dev
+    case = case_of(dev, "duplicate_restyled")
+    seen = true_evidence(dev, case)
+    b2b = next(i for i in seen if i.startswith("2B") and ds.index[i].taxable == ds.index[case.subject_id].taxable)
+    assert "another entry" in guard(ds, case, {"cause": "NO_ISSUE", "evidence_ids": [b2b]}, seen)
+
+
+def test_notes_are_never_added_for_the_agent(dev):
+    ds, _, _ = dev
+    case = case_of(dev, "other_gstin")
+    ids = complete_evidence(ds, case, {"cause": "REPORTED_UNDER_OTHER_GSTIN", "evidence_ids": []}, true_evidence(dev, case))
+    assert ids and not any(i.startswith("N") for i in ids)

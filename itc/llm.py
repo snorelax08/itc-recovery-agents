@@ -59,6 +59,7 @@ class LLM:
                 break
             except (openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError) as e:
                 last = e
+                kw["seed"] = self.seed + 1000 * (attempt + 1)  # the same seed would repeat a malformed reply
                 time.sleep(min(2**attempt, 20))
         else:
             raise ModelUnavailable(f"The model did not answer after 4 tries: {last}")

@@ -39,23 +39,6 @@ SPECS = [
     _spec("get_filing_status", "See whether and when the supplier filed GSTR-1, and the GSTR-2B cut-off date."),
     _spec("read_notes", "Read messages from the supplier and remarks by our accounts team."),
 ]
-SUBMIT = {
-    "type": "function",
-    "function": {
-        "name": "submit_finding",
-        "description": "Give the final answer for this case.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "cause": {"type": "string", "enum": [c.value for c in Cause]},
-                "evidence_ids": {"type": "array", "items": {"type": "string"},
-                                 "description": "Ids of the exact rows and notes that prove it, like 2B-0012 or N-0003."},
-                "reason": {"type": "string", "description": "One plain sentence."},
-            },
-            "required": ["cause", "evidence_ids", "reason"],
-        },
-    },
-}  # fmt: skip
 NAMES = [s["function"]["name"] for s in SPECS]
 
 
@@ -162,6 +145,21 @@ def ids_in(value) -> set[str]:
     return set()
 
 
+def complete_evidence(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> list[str]:
+    """Adds the official record a cause depends on, if the agent looked it up but forgot to cite it.
+
+    Notes are never added: relying on a note is a judgement the agent has to make itself.
+    """
+    ids = list(dict.fromkeys(finding.get("evidence_ids") or []))
+    want = {
+        Cause.SUPPLIER_NOT_FILED: "FS", Cause.FILED_AFTER_CUTOFF: "FS", Cause.INVOICE_NOT_REPORTED: "FS",
+        Cause.REPORTED_UNDER_OTHER_GSTIN: "FS",
+    }.get(finding.get("cause"))  # fmt: skip
+    if want:
+        ids += [i for i in sorted(seen) if i.startswith(want) and i not in ids and ds.index[i].gstin == case.supplier_gstin]
+    return ids
+
+
 def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
     """Returns what is wrong with an answer, or None if the records support it.
 
@@ -185,6 +183,9 @@ def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
     b2b, notes = kinds.get("2B", []), kinds.get("N", [])
     filing = kinds.get("FS", [None])[0]
 
+    booked = {(r.gstin, normalise(r.number)): r.id for r in ds.books if r.id != me.id}
+    free = [b for b in b2b if (b.gstin, normalise(b.number)) not in booked]
+
     if cause == Cause.HELD_IN_IMS:
         ok = any(normalise(r.number) == normalise(me.number) and r.extra.lower() in ("pending", "rejected")
                  for r in kinds.get("IMS", []))  # fmt: skip
@@ -207,12 +208,16 @@ def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
         return None if ok else "SPLIT_INVOICE needs two or more GSTR-2B rows that add up to the case amount."
     if cause == Cause.NO_ISSUE:
         ok = any(b.gstin == me.gstin and same_amounts(b, me) and serial(b.number) == serial(me.number) for b in b2b)
-        return None if ok else "NO_ISSUE needs a GSTR-2B row with the same supplier, amount and serial number."
+        if not ok:
+            return "NO_ISSUE needs a GSTR-2B row with the same supplier, amount and serial number."
+        return None if free else "That GSTR-2B row already belongs to another entry in our books, so this entry is extra."
     if cause in (Cause.BOOKS_ENTRY_ERROR, Cause.SUPPLIER_REPORTING_ERROR):
         if not b2b:
             return f"{cause} needs the GSTR-2B row that disagrees with our entry."
         if not notes and all(b.gstin == me.gstin for b in b2b):
             return f"{cause} needs a note that says which side made the mistake. If there is none, it is insufficient."
+        if finding.get("blames") == "nobody_says" and all(b.gstin == me.gstin for b in b2b):
+            return f"You said no note names who is at fault, so {cause} is not proven."
         return None
     if cause == Cause.REPORTED_UNDER_OTHER_GSTIN:
         return None if notes else "REPORTED_UNDER_OTHER_GSTIN needs a note that says so."
