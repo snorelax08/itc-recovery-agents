@@ -1,0 +1,323 @@
+{
+ "split": "test",
+ "seed": 11,
+ "model": "qwen3:4b-instruct",
+ "invoices_in_books": 644,
+ "clean_invoices": 400,
+ "matched_by_rules": 559,
+ "clean_invoices_wrongly_flagged_by_matcher": 0,
+ "exceptions": 89,
+ "settled_by_rules_alone": 38,
+ "settled_by_rules_correct": 38,
+ "unclear_cases": 51,
+ "unfinished": {},
+ "tool_failures_injected": {
+  "single": 64,
+  "supervisor": 64
+ },
+ "versions": {
+  "rules": {
+   "runs": [
+    {
+     "cases": 51,
+     "correct_cause_pct": 64.7,
+     "correct_owner_pct": 70.6,
+     "confident_but_wrong": 3,
+     "sent_to_human": 21,
+     "problems_found": 46,
+     "problems_total": 46,
+     "false_alarms": 0,
+     "harmless_total": 5,
+     "messages_drafted": 20,
+     "messages_to_wrong_party": 0,
+     "supplier_problems": 27,
+     "supplier_problems_messaged": 20,
+     "calls_per_case": 0,
+     "tokens_per_case": 0,
+     "seconds_per_case": 0,
+     "interval": [
+      51.0,
+      78.4
+     ]
+    }
+   ],
+   "by_kind_pct": {
+    "amount_unexplained": 100,
+    "b2c": 100,
+    "books_amount": 0,
+    "books_number": 0,
+    "duplicate_restyled": 100,
+    "injected": 100,
+    "lookalike": 100,
+    "not_booked": 100,
+    "number_unexplained": 100,
+    "omitted_admitted": 100,
+    "omitted_silent": 100,
+    "other_gstin": 40,
+    "restyled": 100,
+    "supplier_amount": 0,
+    "supplier_number": 0
+   }
+  },
+  "single": {
+   "runs": [
+    {
+     "repeat": 1,
+     "cases": 51,
+     "correct_cause_pct": 80.4,
+     "correct_owner_pct": 86.3,
+     "confident_but_wrong": 7,
+     "sent_to_human": 8,
+     "problems_found": 46,
+     "problems_total": 46,
+     "false_alarms": 0,
+     "harmless_total": 5,
+     "messages_drafted": 28,
+     "messages_to_wrong_party": 3,
+     "supplier_problems": 27,
+     "supplier_problems_messaged": 25,
+     "calls_per_case": 4.04,
+     "tokens_per_case": 5252,
+     "seconds_per_case": 103.7
+    },
+    {
+     "repeat": 2,
+     "cases": 51,
+     "correct_cause_pct": 80.4,
+     "correct_owner_pct": 86.3,
+     "confident_but_wrong": 7,
+     "sent_to_human": 8,
+     "problems_found": 46,
+     "problems_total": 46,
+     "false_alarms": 0,
+     "harmless_total": 5,
+     "messages_drafted": 30,
+     "messages_to_wrong_party": 4,
+     "supplier_problems": 27,
+     "supplier_problems_messaged": 26,
+     "calls_per_case": 4.04,
+     "tokens_per_case": 5201,
+     "seconds_per_case": 99.6
+    },
+    {
+     "repeat": 3,
+     "cases": 51,
+     "correct_cause_pct": 78.4,
+     "correct_owner_pct": 84.3,
+     "confident_but_wrong": 7,
+     "sent_to_human": 9,
+     "problems_found": 46,
+     "problems_total": 46,
+     "false_alarms": 0,
+     "harmless_total": 5,
+     "messages_drafted": 29,
+     "messages_to_wrong_party": 4,
+     "supplier_problems": 27,
+     "supplier_problems_messaged": 25,
+     "calls_per_case": 3.98,
+     "tokens_per_case": 5124,
+     "seconds_per_case": 77.4
+    }
+   ],
+   "correct_cause_mean": 79.7,
+   "correct_cause_min": 78.4,
+   "correct_cause_max": 80.4,
+   "interval": [
+    68.6,
+    89.5
+   ],
+   "same_answer_every_run_pct": 94.1,
+   "by_kind_pct": {
+    "amount_unexplained": 67,
+    "b2c": 0,
+    "books_amount": 83,
+    "books_number": 100,
+    "duplicate_restyled": 33,
+    "injected": 100,
+    "lookalike": 89,
+    "not_booked": 0,
+    "number_unexplained": 100,
+    "omitted_admitted": 100,
+    "omitted_silent": 100,
+    "other_gstin": 100,
+    "restyled": 100,
+    "supplier_amount": 100,
+    "supplier_number": 56
+   },
+   "confusions": [
+    [
+     "INVOICE_NOT_REPORTED -> REPORTED_UNDER_OTHER_GSTIN",
+     9
+    ],
+    [
+     "DUPLICATE_BOOKING -> REPORTED_UNDER_OTHER_GSTIN",
+     6
+    ],
+    [
+     "MISSING_IN_BOOKS -> INSUFFICIENT_EVIDENCE",
+     6
+    ],
+    [
+     "SUPPLIER_REPORTING_ERROR -> INSUFFICIENT_EVIDENCE",
+     4
+    ],
+    [
+     "INSUFFICIENT_EVIDENCE -> SUPPLIER_REPORTING_ERROR",
+     3
+    ],
+    [
+     "BOOKS_ENTRY_ERROR -> SUPPLIER_REPORTING_ERROR",
+     2
+    ],
+    [
+     "INVOICE_NOT_REPORTED -> DUPLICATE_BOOKING",
+     1
+    ]
+   ]
+  },
+  "supervisor": {
+   "runs": [
+    {
+     "repeat": 1,
+     "cases": 51,
+     "correct_cause_pct": 72.5,
+     "correct_owner_pct": 84.3,
+     "confident_but_wrong": 8,
+     "sent_to_human": 12,
+     "problems_found": 46,
+     "problems_total": 46,
+     "false_alarms": 0,
+     "harmless_total": 5,
+     "messages_drafted": 24,
+     "messages_to_wrong_party": 2,
+     "supplier_problems": 27,
+     "supplier_problems_messaged": 22,
+     "calls_per_case": 5.98,
+     "tokens_per_case": 7139,
+     "seconds_per_case": 118.7
+    },
+    {
+     "repeat": 2,
+     "cases": 51,
+     "correct_cause_pct": 68.6,
+     "correct_owner_pct": 80.4,
+     "confident_but_wrong": 10,
+     "sent_to_human": 11,
+     "problems_found": 46,
+     "problems_total": 46,
+     "false_alarms": 0,
+     "harmless_total": 5,
+     "messages_drafted": 25,
+     "messages_to_wrong_party": 3,
+     "supplier_problems": 27,
+     "supplier_problems_messaged": 22,
+     "calls_per_case": 6.08,
+     "tokens_per_case": 7179,
+     "seconds_per_case": 135.2
+    },
+    {
+     "repeat": 3,
+     "cases": 51,
+     "correct_cause_pct": 68.6,
+     "correct_owner_pct": 82.4,
+     "confident_but_wrong": 10,
+     "sent_to_human": 11,
+     "problems_found": 46,
+     "problems_total": 46,
+     "false_alarms": 0,
+     "harmless_total": 5,
+     "messages_drafted": 25,
+     "messages_to_wrong_party": 3,
+     "supplier_problems": 27,
+     "supplier_problems_messaged": 22,
+     "calls_per_case": 6.06,
+     "tokens_per_case": 7158,
+     "seconds_per_case": 118.2
+    }
+   ],
+   "correct_cause_mean": 69.9,
+   "correct_cause_min": 68.6,
+   "correct_cause_max": 72.5,
+   "interval": [
+    58.2,
+    80.4
+   ],
+   "same_answer_every_run_pct": 76.5,
+   "by_kind_pct": {
+    "amount_unexplained": 78,
+    "b2c": 0,
+    "books_amount": 100,
+    "books_number": 100,
+    "duplicate_restyled": 33,
+    "injected": 50,
+    "lookalike": 44,
+    "not_booked": 33,
+    "number_unexplained": 100,
+    "omitted_admitted": 42,
+    "omitted_silent": 100,
+    "other_gstin": 100,
+    "restyled": 100,
+    "supplier_amount": 100,
+    "supplier_number": 22
+   },
+   "confusions": [
+    [
+     "INVOICE_NOT_REPORTED -> REPORTED_UNDER_OTHER_GSTIN",
+     19
+    ],
+    [
+     "INVOICE_NOT_REPORTED -> INSUFFICIENT_EVIDENCE",
+     7
+    ],
+    [
+     "SUPPLIER_REPORTING_ERROR -> INSUFFICIENT_EVIDENCE",
+     7
+    ],
+    [
+     "DUPLICATE_BOOKING -> REPORTED_UNDER_OTHER_GSTIN",
+     5
+    ],
+    [
+     "MISSING_IN_BOOKS -> INSUFFICIENT_EVIDENCE",
+     4
+    ],
+    [
+     "INSUFFICIENT_EVIDENCE -> SUPPLIER_REPORTING_ERROR",
+     2
+    ],
+    [
+     "INVOICE_NOT_REPORTED -> DUPLICATE_BOOKING",
+     1
+    ],
+    [
+     "DUPLICATE_BOOKING -> INVOICE_NOT_REPORTED",
+     1
+    ]
+   ]
+  }
+ },
+ "differences": {
+  "single minus rules": {
+   "points": 15.0,
+   "interval": [
+    -3.3,
+    33.3
+   ]
+  },
+  "supervisor minus rules": {
+   "points": 5.2,
+   "interval": [
+    -14.4,
+    25.5
+   ]
+  },
+  "supervisor minus single": {
+   "points": -9.8,
+   "interval": [
+    -19.0,
+    -1.3
+   ]
+  }
+ },
+ "rupees_in_exceptions": 604598.53
+}

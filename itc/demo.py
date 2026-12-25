@@ -1,4 +1,4 @@
-"""Loads a recorded evaluation run, so the app can be explored without a model."""
+"""Loads recorded evaluation runs, so the app can be explored without a model."""
 
 from __future__ import annotations
 
@@ -12,16 +12,23 @@ from .runner import _finish, _rule_finding, start
 from .store import Store
 
 ROOT = Path(__file__).resolve().parent.parent
-RECORDED = ROOT / "demo" / "recorded_run.json"
+RECORDED = [ROOT / "demo" / f"recorded_{m}.json" for m in ("supervisor", "single")]
 SAMPLE = ROOT / "demo" / "inputs"
 
 
-def import_recorded(store: Store, path: Path = RECORDED, folder: Path = SAMPLE) -> str | None:
-    if not path.exists() or any(r["status"] == "recorded" for r in store.runs()):
+def import_all(store: Store) -> None:
+    for path in RECORDED:
+        import_recorded(store, path)
+
+
+def import_recorded(store: Store, path: Path, folder: Path = SAMPLE) -> str | None:
+    if not path.exists():
         return None
     from .agents import template_message
 
     doc = json.loads(path.read_text(encoding="utf-8"))
+    if any(r["status"] == "recorded" and r["mode"] == doc["mode"] for r in store.runs()):
+        return None
     ds = load(folder)
     run = start(store, str(folder), doc["mode"], doc["model"])
     saved = {c["id"]: c for c in doc["cases"]}

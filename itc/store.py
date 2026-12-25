@@ -95,7 +95,7 @@ class Store:
         return next(iter(self._rows(select(runs).where(runs.c.id == run_id))), None)
 
     def runs(self) -> list[dict]:
-        return self._rows(select(runs).order_by(runs.c.created.desc(), runs.c.id))
+        return self._rows(select(runs).order_by(runs.c.created.desc(), runs.c.mode))
 
     def set_run(self, run_id: str, **v) -> None:
         self._do(update(runs).where(runs.c.id == run_id).values(**v))

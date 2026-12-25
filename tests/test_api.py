@@ -20,7 +20,7 @@ class Fake(Scripted):
 @pytest.fixture
 def client(dev, store, tmp_path, monkeypatch):
     ds, _, root = dev
-    monkeypatch.setattr("itc.api.import_recorded", lambda s: None)
+    monkeypatch.setattr("itc.api.import_all", lambda s: None)
     with TestClient(create_app(store, Fake(oracle(ds)), str(tmp_path / "up"))) as c:
         yield c, root / "in"
 
@@ -63,7 +63,7 @@ def test_upload_errors_are_clear(client):
 
 
 def test_ai_modes_need_a_model(store, monkeypatch, dev):
-    monkeypatch.setattr("itc.api.import_recorded", lambda s: None)
+    monkeypatch.setattr("itc.api.import_all", lambda s: None)
     monkeypatch.delenv("LLM_BASE_URL", raising=False)
     with TestClient(create_app(store)) as c:
         assert send(c, dev[2] / "in", "single").status_code == 409
@@ -71,7 +71,7 @@ def test_ai_modes_need_a_model(store, monkeypatch, dev):
 
 def test_unfinished_run_resumes_on_startup(dev, store, monkeypatch):
     ds, _, root = dev
-    monkeypatch.setattr("itc.api.import_recorded", lambda s: None)
+    monkeypatch.setattr("itc.api.import_all", lambda s: None)
     run = start(store, str(root / "in"), "single")  # recorded as running, but no worker exists
     with TestClient(create_app(store, Fake(oracle(ds)))) as c:
         assert wait(c, run)["status"] == "done"

@@ -1,8 +1,6 @@
 {
  "questions": 28,
- "keyword": {
-  "hit_at_1": 16,
-  "hit_at_2": 21,
-  "hit_at_3": 23
- }
+ "keyword": {"hit_at_1": 16, "hit_at_2": 21, "hit_at_3": 23},
+ "embedding": {"hit_at_1": 20, "hit_at_2": 23, "hit_at_3": 24},
+ "merged": {"hit_at_1": 19, "hit_at_2": 24, "hit_at_3": 25}
 }

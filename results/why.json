@@ -1,0 +1,18 @@
+{
+ "supervisor": {
+  "first answer right": 114,
+  "first answer wrong": 28,
+  "never reached the checker (evidence check failed)": 11,
+  "ruling fixed a wrong answer": 2,
+  "ruling spoiled a right answer": 13,
+  "second opinion agreed": 81,
+  "second opinion ignored": 32,
+  "second opinion objection": 29
+ },
+ "drafts": {
+  "single: replaced by template": 6,
+  "single: used as written": 81,
+  "supervisor: replaced by template": 6,
+  "supervisor: used as written": 68
+ }
+}

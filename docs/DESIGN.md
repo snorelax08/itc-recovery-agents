@@ -24,6 +24,8 @@ The single-agent version is the same without the supervisor and checker. Model, 
 
 **The model never does arithmetic and never sets a rupee figure.** Tools return comparisons that code has already worked out.
 
+**After the test:** the single agent won, so it is the recommended mode. The supervisor stays in the repo as a measured comparison.
+
 ## Stack, and why each part is here
 Counts are from 21 job postings read on 25 December 2026.
 

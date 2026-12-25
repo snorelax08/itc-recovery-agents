@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .demo import SAMPLE, import_recorded
+from .demo import SAMPLE, import_all
 from .domain import CAUSES, Cause, Filing, Note
 from .llm import LLM
 from .loader import FILES, REQUIRED, InputError, load
@@ -58,7 +58,7 @@ def create_app(store: Store | None = None, llm: LLM | None = None, uploads: str 
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        import_recorded(store)
+        import_all(store)
         for run_id in unfinished_runs(store):  # the process died mid-run last time
             log.info("resuming run %s", run_id)
             go(run_id)

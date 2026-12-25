@@ -74,7 +74,7 @@ function draw() {
       h("p", { className: "sum" }, `${rs(total)} of tax credit is affected by ${run.cases.length} invoices that do not match`),
       h("p", { className: "sub" }, `${run.stats.matched} of ${run.stats.invoices} purchase entries for ${run.stats.period} matched on their own. `,
         run.status === "running" ? `Still working on ${left}.` : run.status === "stopped" ? `Stopped with ${left} left.` :
-          `Unclear ones were handled by ${run.mode === "rules" ? "fixed rules" : `${run.mode === "single" ? "one AI agent" : "the supervisor team"} (${run.model})`}. ${asked} messages wait for your decision.`),
+          `Unclear ones were handled by ${run.mode === "rules" ? "fixed rules" : `${run.mode === "single" ? "one AI agent" : "the supervisor team"} (${run.model})`}. ${asked} messages wait for your decision.`, run.status === "recorded" && " All suppliers and invoices are made up."),
       run.status === "stopped" && h("div", { className: "actions" }, h("button", { on: { click: async () => { await api(`/runs/${run.id}/resume`, { method: "POST" }); loadRun(run.id); } } }, "Continue this run")),
       h("div", { className: "split", role: "group", "aria-label": "Filter by who must act" }, byOwner.map(([o, l]) => {
         const sum = l.reduce((a, c) => a + c.rupees, 0);
