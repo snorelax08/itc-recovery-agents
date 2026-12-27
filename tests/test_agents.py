@@ -1,9 +1,13 @@
+import json
+
 import pytest
 from conftest import Scripted, call, finding, oracle, say
 
 from itc.agents import Team, answer_schema, build, message_problem, template_message
+from itc.demo import SAMPLE
 from itc.domain import Cause
 from itc.llm import Reply
+from itc.loader import load
 from itc.matcher import reconcile
 from itc.tools import NAMES, ToolBox, complete_evidence, guard, ids_in, impossible
 
@@ -192,3 +196,36 @@ def test_the_true_cause_is_never_ruled_out(dev):
 def test_ruled_out_causes_leave_the_menu():
     menu = answer_schema(["PR-1"], ["HELD_IN_IMS"])["properties"]["cause"]["enum"]
     assert "HELD_IN_IMS" not in menu and len(menu) == len(Cause) - 1
+
+
+@pytest.mark.parametrize("case_id,draft", [
+    ("C-PR-0033", "Dear Kaveri Chemicals 62, Your invoice KC62/0417 has a wrong invoice number. The supplier has reported it should be KC62/0147. Please amend the invoice."),
+    ("C-PR-0040", "Dear Malhar Traders 60, Invoice MT60/0832 has a wrong number, it should be MT60/0823, as reported by you. Please amend it."),
+    ("C-PR-0245", "Dear Malhar Chemicals 56, Invoice MC56/0182 should show a taxable value of Rs 2,273.00. Please amend it."),
+])  # fmt: skip
+def test_message_never_repeats_the_suppliers_wrong_figure(case_id, draft):
+    """Real drafts asked the supplier to change the invoice to the wrong number. Code now states which figure is right."""
+    ds = load(SAMPLE)
+    case = next(c for c in reconcile(ds).cases if c.id == case_id)
+    ours = ds.index[case.subject_id]
+    theirs = next(ds.index[i] for i in case.related if i.startswith("2B"))
+    facts = json.dumps({"supplier_reported": {"invoice_no": theirs.number, "taxable": theirs.taxable, "tax": theirs.tax}})
+    assert "wrong figure" in message_problem(ds, case, draft, facts, theirs)
+    text = template_message(ds, case, "SUPPLIER_REPORTING_ERROR", theirs)
+    if theirs.number != ours.number:
+        assert f"shows invoice number {ours.number}, but you reported {theirs.number}" in text
+    else:
+        assert f"shows taxable value Rs {ours.taxable:,.2f}, but you reported Rs {theirs.taxable:,.2f}" in text
+    fine = f"Dear {ours.name}, please amend invoice {ours.number} so the taxable value is Rs {ours.taxable:,.2f}. Regards, Accounts team"
+    assert message_problem(ds, case, fine, facts, theirs) is None
+
+
+def test_drafter_falls_back_when_the_model_names_the_wrong_number():
+    ds, log = load(SAMPLE), []
+    case = next(c for c in reconcile(ds).cases if c.id == "C-PR-0040")
+    theirs = next(i for i in case.related if i.startswith("2B"))
+    llm = Scripted([Reply(text="Dear Malhar Traders 60, MT60/0832 should be MT60/0823. Regards, Accounts team")])
+    state = Team(ds, case, llm, ToolBox(ds), lambda *a: log.append(a)).draft(
+        {"finding": {"cause": "SUPPLIER_REPORTING_ERROR", "evidence_ids": [case.subject_id, theirs]}})  # fmt: skip
+    assert "shows invoice number MT60/0832, but you reported MT60/0823" in state["draft"]
+    assert "wrong figure" in log[0][3]["replaced_by_template"]

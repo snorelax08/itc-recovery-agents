@@ -12,8 +12,11 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from itc.agents import message_problem, reported_row, template_message
 from itc.api import create_app
-from itc.demo import RECORDED
+from itc.demo import RECORDED, SAMPLE
+from itc.loader import load
+from itc.matcher import reconcile
 from itc.store import Store
 
 WEB = Path("web")
@@ -37,6 +40,24 @@ window.SNAPSHOT = async (path, opts) => {
 """
 
 
+def recheck(cases: list[dict]) -> None:
+    """Puts recorded messages through today's message check, so the demo shows what the app would show now."""
+    ds = load(SAMPLE)
+    by_id = {c.id: c for c in reconcile(ds).cases}
+    for c in cases:
+        theirs = reported_row(ds, c["finding"])
+        if not (c["draft"] and theirs):
+            continue
+        step = next(s for s in c["steps"] if s["kind"] == "message")
+        old = step["payload"]["replaced_by_template"]
+        # Only the newer check is applied here; the older ones already ran when the answer was recorded.
+        problem = old or message_problem(ds, by_id[c["id"]], c["draft"], c["draft"], theirs)
+        if problem:
+            c["draft"] = template_message(ds, by_id[c["id"]], c["cause"], theirs)
+            step["payload"] = {**step["payload"], "text": c["draft"], "replaced_by_template": problem}
+            print(c["id"], problem)
+
+
 def record(raw: str, mode: str, repeat: int) -> None:
     cases, model = [], None
     for f in sorted(Path(raw).glob(f"test-{mode}-r{repeat}-*.json")):
@@ -44,6 +65,7 @@ def record(raw: str, mode: str, repeat: int) -> None:
         model = d["model"]
         cases += d["cases"]
     assert cases, f"no saved answers for {mode}"
+    recheck(cases)
     keep = ("id", "cause", "finding", "calls", "tokens", "seconds", "draft", "steps")
     step = ("seq", "actor", "kind", "payload", "tokens", "seconds")
     slim = [{**{k: c[k] for k in keep}, "steps": [{k: s[k] for k in step} for s in c["steps"]]} for c in cases]

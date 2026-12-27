@@ -58,6 +58,8 @@ All three found all 46 real problems and raised no false alarm on the 5 harmless
 
 **Where the single agent fails.** It labelled every retail (B2C) misreport as "reported under another GSTIN". That is still the supplier's job to fix, but the label is wrong. It also confused restyled duplicates and wrong invoice numbers.
 
+**A bug found after the test.** 7 of the 161 supplier messages had the right cause but asked the supplier to change the invoice to the *wrong* number. Code now rejects any draft that repeats the supplier's wrong figure and writes both sides itself. The table above is from before this check; it changes only message text, not causes or who must act. Messages in the recorded demo have been put through it.
+
 **Reliability**
 - 114 process kills across 60 runs, using a scripted stand-in for the model: no step lost, repeated or changed ([`results/crash_drill.json`](results/crash_drill.json)).
 - 128 tool failures injected during the test: every case still finished.

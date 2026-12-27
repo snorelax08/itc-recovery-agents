@@ -18,7 +18,7 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from .domain import CAUSES, Cause, Dataset
+from .domain import CAUSES, Cause, Dataset, Row
 from .llm import LLM, Reply
 from .matcher import Case, owner
 from .rules import rules_for
@@ -125,13 +125,31 @@ def escalate(why: str) -> dict:
     return {"cause": Cause.INSUFFICIENT_EVIDENCE.value, "evidence_ids": [], "reason": why, "escalated": True}
 
 
-def template_message(ds: Dataset, case: Case, cause: str) -> str:
+def reported_row(ds: Dataset, finding: dict) -> Row | None:
+    """The supplier's own version of the invoice, when they reported it wrongly."""
+    if finding["cause"] != Cause.SUPPLIER_REPORTING_ERROR:
+        return None
+    return next((ds.index[i] for i in finding["evidence_ids"] if i.startswith("2B")), None)
+
+
+def _differences(ours: Row, theirs: Row) -> list[tuple[str, str, str]]:
+    """What our bill says and what the supplier reported, for every field that differs."""
+    out = [("invoice number", ours.number, theirs.number)] if ours.number != theirs.number else []
+    for label, a, b in (("taxable value", ours.taxable, theirs.taxable), ("tax", ours.tax, theirs.tax)):
+        if abs(a - b) > 1:
+            out.append((label, f"Rs {a:,.2f}", f"Rs {b:,.2f}"))
+    return out
+
+
+def template_message(ds: Dataset, case: Case, cause: str, theirs: Row | None = None) -> str:
     row = ds.index[case.subject_id]
+    wrong = _differences(row, theirs) if theirs else []
+    details = " ".join(f"The bill we hold shows {label} {a}, but you reported {b}." for label, a, b in wrong)
     asks = {
         Cause.SUPPLIER_NOT_FILED: "Our records show your GSTR-1 for the period is not filed yet. Please file it",
         Cause.INVOICE_NOT_REPORTED: "It does not appear in the GSTR-1 you filed. Please add it through GSTR-1A or your next GSTR-1",
         Cause.REPORTED_UNDER_OTHER_GSTIN: "It seems to be reported against a different GSTIN. Please amend the recipient GSTIN to ours",
-        Cause.SUPPLIER_REPORTING_ERROR: "The details in your GSTR-1 do not match the bill we hold. Please amend the invoice",
+        Cause.SUPPLIER_REPORTING_ERROR: f"{details or 'The details in your GSTR-1 do not match the bill we hold.'} Please amend the invoice to match our bill",
     }
     return (
         f"Dear {row.name},\n\nWe are checking our GST credit for {ds.period} and found a problem with invoice "
@@ -140,11 +158,21 @@ def template_message(ds: Dataset, case: Case, cause: str) -> str:
     )
 
 
-def message_problem(ds: Dataset, case: Case, text: str, more: str = "") -> str | None:
-    """Blocks a draft that drops the invoice number or contains a figure we did not supply."""
+def message_problem(ds: Dataset, case: Case, text: str, more: str = "", theirs: Row | None = None) -> str | None:
+    """Blocks a draft that drops the invoice number, contains a figure we did not supply, or repeats the supplier's wrong one.
+
+    The wrong-figure rule is strict on purpose. Drafts have asked suppliers to change an invoice to the wrong number, and code
+    cannot tell from free text which figure a sentence calls right. The template names both sides without doubt.
+    """
     row = ds.index[case.subject_id]
     if row.number not in text:
         return "invoice number missing"
+    plain = text.replace(",", "")
+    for _, _, wrong in _differences(row, theirs) if theirs else []:
+        value = wrong.removeprefix("Rs ").replace(",", "")
+        value = value.rstrip("0").rstrip(".") if "." in value else value
+        if re.search(rf"(?<![\w.]){re.escape(value)}0*(?!\d)", plain):
+            return f"repeats the wrong figure the supplier reported: {wrong}"
     allowed = " ".join([row.number, row.date, ds.period, f"{row.taxable:.2f}", f"{row.tax:.2f}", f"{row.taxable:,.2f}",
                         f"{row.tax:,.2f}", row.name, row.gstin, ds.buyer_gstin, "GSTR-1A GSTR-2B GSTR-3B", more])  # fmt: skip
     known = set(re.findall(r"\d+", allowed))
@@ -266,14 +294,14 @@ class Team:
             "taxable": row.taxable, "tax": row.tax, "problem": CAUSES[Cause(cause)].meaning,
             "needed": CAUSES[Cause(cause)].next_step, "rule": cards[0]["text"] if cards else "",
         }  # fmt: skip
-        theirs = [self.ds.index[i] for i in s["finding"]["evidence_ids"] if i.startswith("2B")]
-        if cause == Cause.SUPPLIER_REPORTING_ERROR and theirs:
-            facts["supplier_reported"] = {"invoice_no": theirs[0].number, "taxable": theirs[0].taxable, "tax": theirs[0].tax}
+        theirs = reported_row(self.ds, s["finding"])
+        if theirs:
+            facts["supplier_reported"] = {"invoice_no": theirs.number, "taxable": theirs.taxable, "tax": theirs.tax}
         r = self.llm.chat([{"role": "system", "content": DRAFT},
                            {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}], max_tokens=300)  # fmt: skip
-        text, problem = r.text.strip(), message_problem(self.ds, self.case, r.text, json.dumps(facts))
+        text, problem = r.text.strip(), message_problem(self.ds, self.case, r.text, json.dumps(facts), theirs)
         if problem:
-            text = template_message(self.ds, self.case, cause)
+            text = template_message(self.ds, self.case, cause, theirs)
         return {**self._spend(s, r), "draft": text, "seq": self._record(
             s, "drafter", "message", {"text": text, "replaced_by_template": problem, "rules": [c["id"] for c in cards]}, r)}  # fmt: skip
 

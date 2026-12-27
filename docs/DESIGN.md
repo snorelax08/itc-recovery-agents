@@ -18,7 +18,7 @@ An accountant at a small or mid-size Indian business who compares the purchase r
 | Investigator | Calls five read-only tools, then answers in a fixed format that can only cite records it has seen | Yes |
 | Guardrail | Checks ids exist, were seen, and support the cause | No |
 | Evidence checker | Answers the same case blind, as a second opinion | Yes |
-| Drafter | Writes the supplier message | Yes, then code blocks unknown figures |
+| Drafter | Writes the supplier message | Yes, then code blocks unknown figures and the supplier's wrong ones |
 
 The single-agent version is the same without the supervisor and checker. Model, tools, guardrail, drafter and budget are identical, so the comparison isolates the extra agents.
 
