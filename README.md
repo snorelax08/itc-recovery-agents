@@ -6,7 +6,7 @@ I built three versions and tested them on the same unseen cases. **One agent sco
 
 ![A case the single agent worked out: the difference, the proof, the message and the law](docs/screenshot.png)
 
-**Try it without installing:** download [`docs/index.html`](docs/index.html) and open it. It holds two recorded test runs. All data is made up.
+**[Open the live demo](https://snorelax08.github.io/itc-recovery-agents/)**, no installation needed. It holds two recorded test runs. All data is made up.
 
 ## The problem
 An Indian business can use the tax credit on a purchase only if the supplier reported the invoice and it reached GSTR-2B ([Rule 36(4)](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter5/rule36_v1.00.html)). Spotting a mismatch is easy. Knowing whether the supplier, your own team or nobody has to act means reading filing records, IMS actions and messages, one invoice at a time.
