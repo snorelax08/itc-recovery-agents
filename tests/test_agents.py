@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from conftest import Scripted, call, finding, oracle, say
+from conftest import Scripted, call, finding, legal, oracle, say
 
 from itc.agents import Team, answer_schema, build, message_problem, template_message
 from itc.demo import SAMPLE
@@ -68,12 +68,12 @@ def test_single_agent_gathers_evidence_and_writes_to_the_supplier(dev):
     state, log, _, _ = run(dev, "not_filed_claims_filed", [
         call("get_filing_status"), say(x="ready"),
         finding("SUPPLIER_NOT_FILED", []),  # the filing record is attached by code
-        say(x=1),  # unusable draft
+        *legal(), say(x=1),  # unusable draft
     ])  # fmt: skip
     assert state["finding"]["cause"] == "SUPPLIER_NOT_FILED"
     assert ds.index[case.subject_id].number in state["draft"]  # fell back to the safe template
-    assert [a[1] for a in log] == ["investigator", "tools", "investigator", "investigator", "guardrail", "drafter"]
-    assert state["calls"] == 4 and state["tokens"] == 440
+    assert [a[1] for a in log] == ["investigator", "tools", "investigator", "investigator", "guardrail", "law search", "drafter"]
+    assert state["calls"] == 6 and state["tokens"] == 660
     assert state["finding"]["evidence_ids"] == [fs]
 
 
@@ -91,7 +91,7 @@ def disagreement(dev, decision):
     return run(dev, "books_amount", [
         say(brief="Compare amounts."), call("search_gstr2b", "read_notes"), say(x="ready"),
         finding("SUPPLIER_REPORTING_ERROR", ids), finding("BOOKS_ENTRY_ERROR", ids, "our_team"),
-        decision, Reply(text="unusable draft"),
+        decision, *legal(), Reply(text="unusable draft"),
     ], mode="supervisor")  # fmt: skip
 
 
@@ -115,9 +115,9 @@ def test_unsupported_second_opinion_is_ignored(dev):
     ids = [*case.related, *case.note_ids]
     state, log, *_ = run(dev, "books_amount", [
         say(brief="b"), call("search_gstr2b", "read_notes"), say(x="ready"),
-        finding("BOOKS_ENTRY_ERROR", ids, "our_team"), finding("HELD_IN_IMS", []),
+        finding("BOOKS_ENTRY_ERROR", ids, "our_team"), finding("HELD_IN_IMS", []), *legal(),
     ], mode="supervisor")  # fmt: skip
-    assert state["finding"]["cause"] == "BOOKS_ENTRY_ERROR" and log[-1][2] == "ignored"
+    assert state["finding"]["cause"] == "BOOKS_ENTRY_ERROR" and log[-2][2] == "ignored"
 
 
 @pytest.mark.parametrize("kind", ["ims_held_claims_filed", "books_number", "restyled"])

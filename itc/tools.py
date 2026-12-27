@@ -12,7 +12,7 @@ import time
 
 from rapidfuzz.distance import DamerauLevenshtein
 
-from .domain import Cause, Dataset, Row
+from .domain import Cause, Dataset, Row, valid_gstin
 from .matcher import Case, close, normalise, same_amounts, serial
 
 
@@ -95,6 +95,9 @@ class ToolBox:
         out, settled = [], 0
         for r in self._rank(case, rows, 5) + other[:2]:
             d = self._describe(case, r)
+            if r.gstin != me.gstin:
+                typo = valid_gstin(r.gstin) and not valid_gstin(me.gstin)
+                d["gstin_check"] = "ours fails the check digit, so ours is mistyped" if typo else "both could be real, so this alone proves nothing"
             if normalise(r.number) in taken:
                 if d["compared_with_case"]["taxable"] != "same":
                     settled += 1  # belongs to another entry and looks nothing like this case
@@ -199,6 +202,10 @@ def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
         ok = any(normalise(r.number) == normalise(me.number) and r.extra.lower() in ("pending", "rejected")
                  for r in kinds.get("IMS", []))  # fmt: skip
         return None if ok else "HELD_IN_IMS needs an IMS row for this same invoice marked Pending or Rejected."
+    # Real files often come without a filing list. Then the supplier's own words are the best record there is.
+    own_words = not any(f.gstin == me.gstin for f in ds.filings) and any(n.author == "supplier" for n in notes)
+    if cause == Cause.SUPPLIER_NOT_FILED and own_words:
+        return None
     if cause == Cause.SUPPLIER_NOT_FILED:
         ok = filing and filing.status.lower() == "not filed"
         return None if ok else "SUPPLIER_NOT_FILED needs a filing record (FS-) that says Not filed."
@@ -223,10 +230,13 @@ def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
     if cause in (Cause.BOOKS_ENTRY_ERROR, Cause.SUPPLIER_REPORTING_ERROR):
         if not b2b:
             return f"{cause} needs the GSTR-2B row that disagrees with our entry."
-        if not notes and all(b.gstin == me.gstin for b in b2b):
+        typed_wrong = valid_gstin(b2b[0].gstin) and not valid_gstin(me.gstin)
+        if b2b[0].gstin != me.gstin and typed_wrong:
+            return None if cause == Cause.BOOKS_ENTRY_ERROR else "The GSTIN in our books fails its check digit, so our entry is wrong."
+        if not notes:
             return f"{cause} needs a note that says which side made the mistake. If there is none, it is insufficient."
         needs = "our_team" if cause == Cause.BOOKS_ENTRY_ERROR else "supplier"
-        if finding.get("admitted_by") not in (None, needs) and all(b.gstin == me.gstin for b in b2b):
+        if finding.get("admitted_by") not in (None, needs):
             return f"{cause} needs an admission by {needs}, but you said: admitted by {finding['admitted_by']}."
         return None
     # Records that rule out "the supplier never reported it to us".
@@ -243,7 +253,7 @@ def guard(ds: Dataset, case: Case, finding: dict, seen: set[str]) -> str | None:
     if cause == Cause.REPORTED_UNDER_OTHER_GSTIN:
         return None if notes else "REPORTED_UNDER_OTHER_GSTIN needs a note that says so."
     if cause == Cause.INVOICE_NOT_REPORTED:
-        if not filing or filing.status.lower() == "not filed" or filing.filed_on > ds.cutoff:
+        if not own_words and (not filing or filing.status.lower() == "not filed" or filing.filed_on > ds.cutoff):
             return "INVOICE_NOT_REPORTED needs a filing record (FS-) showing the supplier filed before the cut-off."
         same = [b for b in ds.gstr2b if b.gstin == me.gstin and normalise(b.number) == normalise(me.number)]
         return "This invoice number IS in GSTR-2B, so it was reported." if same else None

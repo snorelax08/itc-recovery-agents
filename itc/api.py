@@ -18,9 +18,9 @@ from pydantic import BaseModel, Field
 from .demo import SAMPLE, import_all
 from .domain import CAUSES, Cause, Filing, Note
 from .llm import LLM
-from .loader import FILES, REQUIRED, InputError, load
-from .rules import BY_ID
-from .runner import MODES, process, start, unfinished_runs
+from .loader import FILES, REQUIRED, InputError
+from .rules import BY_ID, FETCHED, PASSAGE
+from .runner import MODES, dataset, process, start, unfinished_runs
 from .store import Store
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -32,6 +32,11 @@ class Decision(BaseModel):
     decision: str = Field(pattern="^(approved|rejected)$")
     text: str = Field(max_length=4000)
     by: str = Field(default="reviewer", max_length=80)
+
+
+class Answer(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    author: str = Field(default="supplier", pattern="^(supplier|our accounts team)$")
 
 
 def create_app(store: Store | None = None, llm: LLM | None = None, uploads: str = "var/uploads") -> FastAPI:
@@ -135,7 +140,7 @@ def create_app(store: Store | None = None, llm: LLM | None = None, uploads: str 
         case = store.case(run_id, case_id)
         if not case:
             raise HTTPException(404, "No such case.")
-        ds = load(run["folder"])
+        ds = dataset(store, run)
         cited = (case["finding"] or {}).get("evidence_ids") or []
         ids = dict.fromkeys([case["data"]["subject_id"], *case["data"]["related"], *cited, *case["data"]["note_ids"]])
         records = []
@@ -146,8 +151,10 @@ def create_app(store: Store | None = None, llm: LLM | None = None, uploads: str 
             elif r:
                 records.append({**r.brief(), "igst": r.igst, "cgst": r.cgst, "sgst": r.sgst, "cited": i in cited})
         rules = [BY_ID[i] for i in (case["finding"] or {}).get("rules", [])]
+        law = (case["finding"] or {}).get("law")
+        law = {**PASSAGE[law["id"]], **law, "fetched": FETCHED} if law else None
         info = vars(CAUSES[Cause(case["cause"])]) if case["cause"] else None
-        return {**case, "records": records, "steps": store.steps(run_id, case_id), "rules": rules, "info": info,
+        return {**case, "records": records, "steps": store.steps(run_id, case_id), "rules": rules, "law": law, "info": info,
                 "cutoff": ds.cutoff, "decisions": [d for d in store.decisions(run_id) if d["case_id"] == case_id]}  # fmt: skip
 
     @app.post("/api/runs/{run_id}/cases/{case_id}/decision")
@@ -161,21 +168,45 @@ def create_app(store: Store | None = None, llm: LLM | None = None, uploads: str 
         store.decide(run_id, case_id, d.decision, d.text, d.by)
         return {"ok": True, "sent": False}
 
+    @app.post("/api/runs/{run_id}/cases/{case_id}/reply")
+    def answer(run_id: str, case_id: str, a: Answer):
+        """Files a reply that came in by mail or phone, and looks at the case again."""
+        run = need_run(run_id)
+        case = store.case(run_id, case_id)
+        if not case or case["cause"] != Cause.INSUFFICIENT_EVIDENCE:
+            raise HTTPException(409, "This invoice is not waiting for an answer.")
+        if run["status"] == "recorded":
+            raise HTTPException(409, "This is a saved test run. Check your own files, or the sample files, to use replies.")
+        if run["status"] != "done":
+            raise HTTPException(409, "Wait until this run has finished, then add the reply.")
+        if run["mode"] != "rules" and llm is None:
+            raise HTTPException(409, "No model is connected, so the agent cannot read the reply.")
+        if not a.text.strip():
+            raise HTTPException(422, "The reply is empty.")
+        store.reply(run_id, case_id, case["data"]["supplier_gstin"], a.author, a.text.strip())
+        go(run_id)
+        return {"ok": True}
+
     @app.get("/api/runs/{run_id}/export.csv")
     def export(run_id: str):
         need_run(run_id)
         out = io.StringIO()
         w = csv.writer(out)
-        w.writerow(["case", "supplier", "cause", "who_acts", "tax_credit_affected", "evidence", "message_status", "message"])
+        w.writerow(["case", "supplier", "cause", "who_acts", "tax_credit_affected", "evidence", "legal_basis", "message_status", "message"])
 
         def safe(v):  # stop spreadsheet programs from running text as a formula
             s = "" if v is None else str(v)
             return "'" + s if s[:1] in "=+-@\t\r" else s
 
+        def basis(c):
+            law = (c["finding"] or {}).get("law")
+            return PASSAGE[law["id"]]["source"] if law else ""
+
         for c in store.cases(run_id):
             w.writerow([safe(x) for x in (
                 c["id"], c["data"]["supplier_name"], c["cause"], c["owner"], c["rupees"],
-                " ".join((c["finding"] or {}).get("evidence_ids") or []), c["draft_status"], c["draft"])])  # fmt: skip
+                " ".join((c["finding"] or {}).get("evidence_ids") or []),
+                basis(c), c["draft_status"], c["draft"])])  # fmt: skip
         return Response(out.getvalue(), media_type="text/csv",
                         headers={"Content-Disposition": f'attachment; filename="run-{run_id}.csv"'})  # fmt: skip
 

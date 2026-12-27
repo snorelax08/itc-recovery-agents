@@ -16,6 +16,7 @@ from eval.evaluate import SEEDS
 from itc.domain import CAUSES, Cause
 from itc.loader import load
 from itc.matcher import Case, owner, reconcile, rupees_at_stake
+from itc.rules import SUPPORTS, keyword_rank
 
 ABSTAIN = Cause.INSUFFICIENT_EVIDENCE.value
 
@@ -57,6 +58,23 @@ def measure(answers: dict[str, dict], key: dict, ids: list[str]) -> dict:
         "tokens_per_case": round(st.mean(answers[i]["tokens"] or 0 for i in ids)),
         "seconds_per_case": round(st.mean(answers[i]["seconds"] or 0 for i in ids), 1),
         "right": right,
+    }  # fmt: skip
+
+
+def citations(runs: dict, mode: str) -> dict:
+    """How the agent did at finding the law on its own, before code replaced any citation that did not fit."""
+    steps = [(s["payload"], c["cause"]) for (m, _), ans in runs.items() if m == mode for c in ans.values()
+             for s in c["steps"] if s["kind"] == "cited"]  # fmt: skip
+    if not steps:
+        return {}
+    n = len(steps)
+    first = sum(keyword_rank(CAUSES[Cause(cause)].meaning)[0] in SUPPORTS[Cause(cause)] for _, cause in steps)
+    return {
+        "conclusions": n, "worded_its_own_search_pct": round(100 * sum(p["own_query"] for p, _ in steps) / n, 1),
+        "fitting_passage_was_found_pct": round(100 * sum(bool(set(p["found"]) & set(SUPPORTS[Cause(c)])) for p, c in steps) / n, 1),
+        "agent_picked_a_fitting_passage_pct": round(100 * sum(p["fits"] for p, _ in steps) / n, 1),
+        "without_an_agent_pct": round(100 * first / n, 1),
+        "picks": Counter(f"{c}: {p['pick']}{'' if p['fits'] else ' (replaced)'}" for p, c in steps).most_common(20),
     }  # fmt: skip
 
 
@@ -127,6 +145,7 @@ def main() -> None:
             "same_answer_every_run_pct": round(100 * sum(
                 len({ans[i]["cause"] for _, ans in reps}) == 1 for i in unclear) / len(unclear), 1),
             "by_kind_pct": {k: round(100 * st.mean(v)) for k, v in sorted(kinds.items())},
+            "law": citations(runs, mode),
             "confusions": Counter(f"{key[i]['cause']} -> {ans[i]['cause']}" for _, ans in reps for i in unclear
                                   if ans[i]["cause"] != key[i]["cause"]).most_common(12),
         }  # fmt: skip
@@ -175,6 +194,12 @@ def main() -> None:
     line("Tokens per case", "tokens_per_case")
     line("Model seconds per case", "seconds_per_case")
     lines += ["", "Brackets show the lowest and highest repeat.", ""]
+    for m in keep:
+        law = out["versions"][m]["law"]
+        if law:
+            lines.append(f"- {m}, citing the law: the search returned a fitting passage for {law['fitting_passage_was_found_pct']}% of "
+                         f"{law['conclusions']} conclusions, and the agent picked one for {law['agent_picked_a_fitting_passage_pct']}%. "
+                         f"Taking the first search result without an agent: {law['without_an_agent_pct']}%. Code replaced the rest.")  # fmt: skip
     for name, d in out["differences"].items():
         lines.append(f"- {name}: {d['points']:+} points on correct cause, 95% interval {d['interval'][0]} to {d['interval'][1]}")
     (Path(a.out) / f"{a.split}.md").write_text("\n".join(lines) + "\n")

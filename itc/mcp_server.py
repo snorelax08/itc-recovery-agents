@@ -11,7 +11,7 @@ from mcp.server.mcpserver import MCPServer
 
 from .loader import load
 from .matcher import reconcile
-from .rules import BY_ID, keyword_rank
+from .rules import search_law
 from .tools import ToolBox
 
 
@@ -59,8 +59,8 @@ def create_server(folder: str) -> MCPServer:
 
     @server.tool()
     def find_gst_rule(question: str) -> list[dict]:
-        """The two official GST rules closest to a question, with their sources."""
-        return [BY_ID[i] for i in keyword_rank(question)[:2]]
+        """The three passages of GST law or portal guidance closest to a question, with the exact section."""
+        return search_law(question, 3)
 
     return server
 

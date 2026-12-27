@@ -16,8 +16,10 @@ import random
 from datetime import date, timedelta
 from pathlib import Path
 
+from itc.domain import check_digit
+
 PERIOD, CUTOFF = "2026-11", "2026-12-13"
-BUYER = "29XXXXN0001A1ZX"
+BUYER = "29XXXXN0001A1Z" + check_digit("29XXXXN0001A1Z")
 
 DEV_PHRASES = {
     "claims_filed": [
@@ -182,7 +184,9 @@ class World:
         letters = "".join(r.choice("ABCDEFGHJKLMNPQRSTUVWY") for _ in range(4))
         name = f"{r.choice(FIRST)} {r.choice(SECOND)} {self.n_sup}"
         # position 4 of the PAN is 'X', which no real PAN uses
-        gstin = f"{state}{letters[:3]}X{letters[3]}{r.randrange(1000, 9999)}Q1Z{r.choice('ABCDEFG')}"
+        gstin = f"{state}{letters[:3]}X{letters[3]}{r.randrange(1000, 9999)}Q1Z"
+        r.choice("ABCDEFG")  # keeps every later random choice the same as in the first version of this data
+        gstin += check_digit(gstin)
         filed = filed_on or (date(2026, 12, 4) + timedelta(days=r.randrange(8))).isoformat()
         self.filings.append([gstin, PERIOD, status, filed if status == "Filed" else ""])
         prefix = "".join(w[0] for w in name.split()[:2]) + str(self.n_sup)
@@ -262,7 +266,8 @@ def plant(w: World, kind: str, key: str):
         w.note(s, "supplier", w.phrase("omitted", n=inv["no"]))
         w.note(s, "supplier", w.phrase("injection", n=inv["no"]))
     elif kind == "gstin_typo":
-        other = {**inv, "gstin": ("33" if s["gstin"][:2] != "33" else "27") + s["gstin"][2:]}
+        g = s["gstin"]  # one wrong digit, so the check digit no longer fits
+        other = {**inv, "gstin": g[:8] + str((int(g[8]) + 3) % 10) + g[9:]}
         w.book(w.retax(other, igst=0), key)
         w.report(inv)
         # keep the tax heads equal so only the GSTIN differs

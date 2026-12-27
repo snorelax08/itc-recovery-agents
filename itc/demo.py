@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .agents import question, reported_row, template_message
+from .domain import Cause
 from .loader import load
 from .matcher import Case, owner, rupees_at_stake
 from .rules import rules_for
@@ -24,8 +26,6 @@ def import_all(store: Store) -> None:
 def import_recorded(store: Store, path: Path, folder: Path = SAMPLE) -> str | None:
     if not path.exists():
         return None
-    from .agents import template_message
-
     doc = json.loads(path.read_text(encoding="utf-8"))
     if any(r["status"] == "recorded" and r["mode"] == doc["mode"] for r in store.runs()):
         return None
@@ -37,16 +37,17 @@ def import_recorded(store: Store, path: Path, folder: Path = SAMPLE) -> str | No
         old = saved.get(case.id)
         if old:
             f = {**old["finding"], "rules": [c["id"] for c in rules_for(old["cause"])]}
+            draft = question(ds, case) if old["cause"] == Cause.INSUFFICIENT_EVIDENCE else old["draft"] or ""
             store.set_case(run, case.id, status="done", answered_by=doc["mode"], cause=old["cause"], owner=owner(old["cause"]),
                            rupees=rupees_at_stake(ds, case, old["cause"]), finding=f, calls=old["calls"],
-                           tokens=old["tokens"], seconds=old["seconds"], draft=old["draft"] or "",
-                           draft_status="waiting" if old["draft"] else None)  # fmt: skip
+                           tokens=old["tokens"], seconds=old["seconds"], draft=draft,
+                           draft_status="waiting" if draft else None)  # fmt: skip
             for s in old["steps"]:
                 store.add_step(run, case.id, s["seq"], s["actor"], s["kind"], s["payload"], s["tokens"], s["seconds"])
         else:
             f = _rule_finding(case)
             store.add_step(run, case.id, 1, "rules", "finding", f)
-            message = template_message(ds, case, f["cause"]) if owner(f["cause"]) == "supplier" else ""
+            message = template_message(ds, case, f["cause"], reported_row(ds, f)) if owner(f["cause"]) == "supplier" else ""
             _finish(store, run, ds, case, "rules", f, message)
     store.set_run(run, status="recorded")
     return run

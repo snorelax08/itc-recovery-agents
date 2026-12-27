@@ -21,7 +21,7 @@ from langgraph.graph import END, START, StateGraph
 from .domain import CAUSES, Cause, Dataset, Row
 from .llm import LLM, Reply
 from .matcher import Case, owner
-from .rules import rules_for
+from .rules import SUPPORTS, law_by_code, rules_for, search_law
 from .tools import SPECS, ToolBox, complete_evidence, guard, ids_in, impossible
 
 MAX_CALLS = 14
@@ -70,6 +70,29 @@ DRAFT = """Write a short, polite message (60 to 100 words) from an Indian compan
 Start with "Dear <supplier>,". Say which invoice, what is wrong in the supplier's GST filing, and what the supplier needs to do.
 Add one sentence on why it matters: we cannot use the tax credit until it is fixed.
 Use only the facts given, in plain words. Write invoice numbers exactly as given. Do not invent amounts, dates, names or deadlines, and do not mention our internal checks. No subject line. End with "Regards, Accounts team"."""
+
+LAW_SEARCH = """You find the legal basis for a conclusion about one GST invoice. Call search_law once with a short query of 5 to 12 words.
+Use words a law would use: input tax credit, details of outward supplies, FORM GSTR-1, FORM GSTR-2B, tax invoice, credit note, rectify error, due date."""
+
+LAW_PICK = """You choose the legal basis for a conclusion about one GST invoice. You see passages of official text. Reply in JSON.
+- why: one short sentence on how the passage applies to this conclusion.
+- passage: the id of the ONE passage that most directly states the rule behind the conclusion, or "none" if no passage does.
+Judge only by the words of the passages."""
+
+SEARCH_LAW_SPEC = {"type": "function", "function": {
+    "name": "search_law", "description": "Search official GST law (CGST Act and Rules) and portal guidance.",
+    "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+}}  # fmt: skip
+
+
+def law_schema(ids: list[str]) -> dict:
+    """The model can only name a passage the search returned."""
+    return {
+        "type": "object",
+        "properties": {"why": {"type": "string", "maxLength": 240}, "passage": {"type": "string", "enum": [*ids, "none"]}},
+        "required": ["why", "passage"],
+    }
+
 
 def answer_schema(ids: list[str], ruled_out: list[str] | None = None) -> dict:
     """The server enforces this shape: only ids a tool returned, and no cause the records have ruled out."""
@@ -134,7 +157,8 @@ def reported_row(ds: Dataset, finding: dict) -> Row | None:
 
 def _differences(ours: Row, theirs: Row) -> list[tuple[str, str, str]]:
     """What our bill says and what the supplier reported, for every field that differs."""
-    out = [("invoice number", ours.number, theirs.number)] if ours.number != theirs.number else []
+    out = [(name, a, b) for name, a, b in (("invoice number", ours.number, theirs.number),
+                                            ("supplier GSTIN", ours.gstin, theirs.gstin)) if a != b]  # fmt: skip
     for label, a, b in (("taxable value", ours.taxable, theirs.taxable), ("tax", ours.tax, theirs.tax)):
         if abs(a - b) > 1:
             out.append((label, f"Rs {a:,.2f}", f"Rs {b:,.2f}"))
@@ -156,6 +180,21 @@ def template_message(ds: Dataset, case: Case, cause: str, theirs: Row | None = N
         f"{row.number} dated {row.date}. {asks[Cause(cause)]}. The credit is stuck until this is done.\n\n"
         f"Please reply once it is fixed.\n\nRegards, Accounts team"
     )
+
+
+def question(ds: Dataset, case: Case) -> str:
+    """What to ask when the records do not say who is wrong. Written by code, and it blames nobody."""
+    row = ds.index[case.subject_id]
+    theirs = next((ds.index[i] for i in case.related if i.startswith("2B")), None)
+    if theirs:
+        gaps = _differences(row, theirs)
+        shown = " ".join(f"Our entry has {label} {a}. GSTR-2B has {b}." for label, a, b in gaps)
+        ask = f"{shown} Which one matches the bill you issued? Please send us a copy of the bill."
+    else:
+        ask = ("We cannot see it in our GSTR-2B. Did you report it in your GSTR-1? If yes, please tell us the filing date, and the "
+               "invoice number and buyer GSTIN you used. If not, please tell us when you will report it.")  # fmt: skip
+    return (f"Dear {row.name},\n\nWe are checking our GST credit for {ds.period} and have a question about invoice {row.number} "
+            f"dated {row.date}. {ask}\n\nRegards, Accounts team")  # fmt: skip
 
 
 def message_problem(ds: Dataset, case: Case, text: str, more: str = "", theirs: Row | None = None) -> str | None:
@@ -285,6 +324,32 @@ class Team:
         return {"messages": [*s["messages"], said, msg], "ruled_out": out, "next": "look" if missing else "fix", "fixes": s["fixes"] + 1,
                 "problem": problem, "rounds": min(s["rounds"], MAX_TOOL_ROUNDS - 1), "seq": seq}  # fmt: skip
 
+    def law(self, s: State) -> dict:
+        """Finds the legal basis: the agent words the search and picks a passage, code checks that it fits the cause."""
+        f = s["finding"]
+        fallback = law_by_code(f["cause"])
+        if self._over_budget(s):
+            return {"finding": {**f, "law": fallback}}
+        info = CAUSES[Cause(f["cause"])]
+        ask = f"Conclusion: {info.meaning}\nWhat happens next: {info.next_step}\nReason given: {f.get('reason', '')}"
+        r = self.llm.chat([{"role": "system", "content": LAW_SEARCH}, {"role": "user", "content": ask}], tools=[SEARCH_LAW_SPEC], max_tokens=120)
+        s = {**s, **self._spend(s, r)}
+        asked = next((str(c["args"].get("query") or "") for c in r.tool_calls if c["name"] == "search_law"), "")
+        query = (asked or info.meaning)[:300]
+        hits = search_law(query, llm=self.llm)
+        shown = "\n\n".join(f"[{p['id']}] {p['source']}\n{p['text'][:900]}" for p in hits)
+        r2 = self.llm.chat([{"role": "system", "content": LAW_PICK}, {"role": "user", "content": f"{ask}\n\nPassages:\n{shown}"}],
+                           schema=law_schema([p["id"] for p in hits]), max_tokens=160)  # fmt: skip
+        spent = self._spend(s, r2)
+        v = _json(r2.text)
+        pick = str(v.get("passage") or "none")
+        fits = pick in SUPPORTS[Cause(f["cause"])]
+        law = {"id": pick, "picked_by": "agent", "why": str(v.get("why") or "")} if fits else fallback
+        both = Reply(tokens_in=r.tokens_in + r2.tokens_in, tokens_out=r.tokens_out + r2.tokens_out, seconds=r.seconds + r2.seconds)
+        seq = self._record(s, "law search", "cited", {"query": query, "own_query": bool(asked), "found": [p["id"] for p in hits],
+                                                      "pick": pick, "fits": fits, "cited": law["id"]}, both)  # fmt: skip
+        return {**spent, "finding": {**f, "law": law}, "seq": seq}
+
     def draft(self, s: State) -> dict:
         cause = s["finding"]["cause"]
         cards = rules_for(cause)[:1]
@@ -342,8 +407,9 @@ class Team:
                 "seq": self._record(s, "supervisor", "decision", {"chose": kept, "why": v.get("why")}, r)}  # fmt: skip
 
 
-def _writes(s: State) -> str:
-    return "draft" if owner(s["finding"]["cause"]) == "supplier" else "finish"
+def _concludes(s: State) -> str:
+    """A conclusion needs its legal basis. "Not enough evidence" has none, and a person takes over."""
+    return "law" if SUPPORTS[Cause(s["finding"]["cause"])] else "finish"
 
 
 def build(mode: str, team: Team, checkpointer=None):
@@ -352,6 +418,7 @@ def build(mode: str, team: Team, checkpointer=None):
     g.add_node("tools", team.run_tools)
     g.add_node("answer", team.answer)
     g.add_node("guardrail", team.guardrail)
+    g.add_node("law", team.law)
     g.add_node("draft", team.draft)
     g.add_node("finish", lambda s: {"done": True})  # an explicit marker, so a resumed run knows it is over
     g.add_edge("finish", END)
@@ -360,12 +427,14 @@ def build(mode: str, team: Team, checkpointer=None):
     g.add_conditional_edges("answer", lambda s: s["next"], {"guard": "guardrail", "stop": "finish"})
     g.add_edge("tools", "investigator")
     g.add_edge("draft", "finish")
+    g.add_conditional_edges("law", lambda s: "draft" if owner(s["finding"]["cause"]) == "supplier" else "finish",
+                            {"draft": "draft", "finish": "finish"})  # fmt: skip
     if mode == "single":
         g.add_node("open", team.open_case)
         g.add_edge(START, "open")
         g.add_edge("open", "investigator")
-        g.add_conditional_edges("guardrail", lambda s: _writes(s) if s["next"] == "ok" else s["next"],
-                                {"fix": "answer", "look": "investigator", "stop": "finish", "draft": "draft", "finish": "finish"})  # fmt: skip
+        g.add_conditional_edges("guardrail", lambda s: _concludes(s) if s["next"] == "ok" else s["next"],
+                                {"fix": "answer", "look": "investigator", "stop": "finish", "law": "law", "finish": "finish"})  # fmt: skip
     elif mode == "supervisor":
         g.add_node("supervisor", team.brief)
         g.add_node("checker", team.check)
@@ -373,10 +442,10 @@ def build(mode: str, team: Team, checkpointer=None):
         g.add_edge(START, "supervisor")
         g.add_edge("supervisor", "investigator")
         g.add_conditional_edges("guardrail", lambda s: s["next"], {"fix": "answer", "look": "investigator", "stop": "finish", "ok": "checker"})
-        g.add_conditional_edges("checker", lambda s: _writes(s) if s["next"] == "ok" else "settle",
-                                {"settle": "settle", "draft": "draft", "finish": "finish"})  # fmt: skip
-        g.add_conditional_edges("settle", lambda s: _writes(s) if s["next"] == "ok" else s["next"],
-                                {"stop": "finish", "draft": "draft", "finish": "finish"})  # fmt: skip
+        g.add_conditional_edges("checker", lambda s: _concludes(s) if s["next"] == "ok" else "settle",
+                                {"settle": "settle", "law": "law", "finish": "finish"})  # fmt: skip
+        g.add_conditional_edges("settle", lambda s: _concludes(s) if s["next"] == "ok" else s["next"],
+                                {"stop": "finish", "law": "law", "finish": "finish"})  # fmt: skip
     else:
         raise ValueError(f"Unknown mode: {mode}")
     return g.compile(checkpointer=checkpointer)

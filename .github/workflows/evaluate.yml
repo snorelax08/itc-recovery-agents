@@ -9,6 +9,7 @@ on:
       repeats: { type: string, default: "[1]" }
       shards: { type: string, default: "[1,2]" }
       shard_count: { type: string, default: "2" }
+      embed_model: { type: string, default: "", description: "adds meaning-based law search" }
       limit: { type: string, default: "0", description: "cases per shard, 0 for all" }
 permissions:
   contents: write  # saves raw results to the eval-raw branch
@@ -25,6 +26,7 @@ jobs:
     env:
       LLM_BASE_URL: http://127.0.0.1:11434/v1
       LLM_MODEL: ${{ inputs.model }}
+      EMBED_MODEL: ${{ inputs.embed_model }}
       OLLAMA_CONTEXT_LENGTH: "8192"
       OLLAMA_KEEP_ALIVE: "3h"
       OLLAMA_NUM_PARALLEL: "2"
@@ -41,6 +43,7 @@ jobs:
           nohup ollama serve > ollama.log 2>&1 &
           for i in $(seq 30); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
           ollama pull "$LLM_MODEL" > /dev/null 2>&1
+          [ -z "$EMBED_MODEL" ] || ollama pull "$EMBED_MODEL" > /dev/null 2>&1
           printf 'FROM %s\nPARAMETER num_thread %s\nPARAMETER num_ctx 8192\n' "$LLM_MODEL" "$(nproc)" > Modelfile
           ollama create itc-eval -f Modelfile > /dev/null 2>&1
           echo "LLM_SERVED_AS=itc-eval" >> "$GITHUB_ENV"
@@ -71,7 +74,7 @@ jobs:
     timeout-minutes: 10
     env:
       LLM_BASE_URL: http://127.0.0.1:11434/v1
-      EMBED_MODEL: all-minilm
+      EMBED_MODELS: all-minilm embeddinggemma
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -82,5 +85,5 @@ jobs:
           sudo systemctl stop ollama || true
           nohup ollama serve > ollama.log 2>&1 &
           for i in $(seq 30); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
-          ollama pull "$EMBED_MODEL"
+          for m in $EMBED_MODELS; do ollama pull "$m" > /dev/null 2>&1; done
           python -m eval.retrieval

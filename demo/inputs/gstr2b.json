@@ -1,13 +1,13 @@
 {
  "data": {
-  "gstin": "29XXXXN0001A1ZX",
+  "gstin": "29XXXXN0001A1ZO",
   "rtnprd": "2026-11",
   "gendt": "2026-12-14",
   "cutoff": "2026-12-13",
   "docdata": {
    "b2b": [
     {
-     "ctin": "36JPTXL7725Q1ZD",
+     "ctin": "36JPTXL7725Q1Z3",
      "trdnm": "Chetan Foods 79",
      "inv": [
       {
@@ -40,7 +40,7 @@
      ]
     },
     {
-     "ctin": "36LHWXY3308Q1ZB",
+     "ctin": "36LHWXY3308Q1ZF",
      "trdnm": "Chetan Logistics 71",
      "inv": [
       {
@@ -64,7 +64,7 @@
      ]
     },
     {
-     "ctin": "36RHFXJ6334Q1ZC",
+     "ctin": "36RHFXJ6334Q1ZX",
      "trdnm": "Bharat Foods 11",
      "inv": [
       {
@@ -88,7 +88,7 @@
      ]
     },
     {
-     "ctin": "36NGNXT7431Q1ZG",
+     "ctin": "36NGNXT7431Q1ZL",
      "trdnm": "Esha Packaging 76",
      "inv": [
       {
@@ -130,7 +130,7 @@
      ]
     },
     {
-     "ctin": "29JWHXJ3367Q1ZA",
+     "ctin": "29JWHXJ3367Q1Z0",
      "trdnm": "Malhar Electricals 70",
      "inv": [
       {
@@ -145,7 +145,7 @@
      ]
     },
     {
-     "ctin": "27YSNXJ6459Q1ZE",
+     "ctin": "27YSNXJ6459Q1ZK",
      "trdnm": "Indus Foods 112",
      "inv": [
       {
@@ -241,7 +241,7 @@
      ]
     },
     {
-     "ctin": "29FNQXD5407Q1ZA",
+     "ctin": "29FNQXD5407Q1ZQ",
      "trdnm": "Esha Textiles 50",
      "inv": [
       {
@@ -283,7 +283,7 @@
      ]
     },
     {
-     "ctin": "27NYKXM3514Q1ZB",
+     "ctin": "27NYKXM3514Q1Z1",
      "trdnm": "Harit Logistics 128",
      "inv": [
       {
@@ -379,7 +379,7 @@
      ]
     },
     {
-     "ctin": "29RRBXL2533Q1ZB",
+     "ctin": "29RRBXL2533Q1ZG",
      "trdnm": "Kaveri Furnishings 109",
      "inv": [
       {
@@ -475,7 +475,7 @@
      ]
     },
     {
-     "ctin": "29GMTXH4748Q1ZC",
+     "ctin": "29GMTXH4748Q1ZA",
      "trdnm": "Rustic Papers 88",
      "inv": [
       {
@@ -517,7 +517,7 @@
      ]
     },
     {
-     "ctin": "27VFCXJ9904Q1ZE",
+     "ctin": "27VFCXJ9904Q1ZT",
      "trdnm": "Indus Electricals 104",
      "inv": [
       {
@@ -613,7 +613,7 @@
      ]
     },
     {
-     "ctin": "33SNVXA2055Q1ZE",
+     "ctin": "33SNVXA2055Q1ZO",
      "trdnm": "Jaldi Foods 98",
      "inv": [
       {
@@ -709,7 +709,7 @@
      ]
     },
     {
-     "ctin": "36BWDXF8613Q1ZA",
+     "ctin": "36BWDXF8613Q1ZM",
      "trdnm": "Bharat Foods 43",
      "inv": [
       {
@@ -733,7 +733,7 @@
      ]
     },
     {
-     "ctin": "36HVBXT8499Q1ZB",
+     "ctin": "36HVBXT8499Q1ZM",
      "trdnm": "Asha Traders 58",
      "inv": [
       {
@@ -775,7 +775,7 @@
      ]
     },
     {
-     "ctin": "36TBHXH6332Q1ZA",
+     "ctin": "36TBHXH6332Q1Z9",
      "trdnm": "Esha Textiles 13",
      "inv": [
       {
@@ -799,7 +799,7 @@
      ]
     },
     {
-     "ctin": "33KRAXC3415Q1ZG",
+     "ctin": "33KRAXC3415Q1Z9",
      "trdnm": "Kaveri Packaging 24",
      "inv": [
       {
@@ -832,7 +832,7 @@
      ]
     },
     {
-     "ctin": "29WADXB3958Q1ZG",
+     "ctin": "29WADXB3958Q1Z3",
      "trdnm": "Malhar Chemicals 56",
      "inv": [
       {
@@ -874,7 +874,7 @@
      ]
     },
     {
-     "ctin": "33ERHXQ3386Q1ZF",
+     "ctin": "33ERHXQ3386Q1ZG",
      "trdnm": "Kaveri Papers 89",
      "inv": [
       {
@@ -907,7 +907,7 @@
      ]
     },
     {
-     "ctin": "29KMUXE8575Q1ZE",
+     "ctin": "29KMUXE8575Q1ZZ",
      "trdnm": "Chetan Traders 82",
      "inv": [
       {
@@ -931,7 +931,7 @@
      ]
     },
     {
-     "ctin": "29JQNXB7290Q1ZF",
+     "ctin": "29JQNXB7290Q1Z8",
      "trdnm": "Pavan Papers 87",
      "inv": [
       {
@@ -955,7 +955,7 @@
      ]
     },
     {
-     "ctin": "27DBGXJ6434Q1ZD",
+     "ctin": "27DBGXJ6434Q1ZK",
      "trdnm": "Pavan Foods 29",
      "inv": [
       {
@@ -988,7 +988,7 @@
      ]
     },
     {
-     "ctin": "29CYHXR8165Q1ZB",
+     "ctin": "29CYHXR8165Q1ZP",
      "trdnm": "Sagar Furnishings 74",
      "inv": [
       {
@@ -1030,7 +1030,7 @@
      ]
     },
     {
-     "ctin": "29NBCXV1227Q1ZD",
+     "ctin": "29NBCXV1227Q1Z9",
      "trdnm": "Lotus Furnishings 116",
      "inv": [
       {
@@ -1126,7 +1126,7 @@
      ]
     },
     {
-     "ctin": "36ATHXA1491Q1ZC",
+     "ctin": "36ATHXA1491Q1ZW",
      "trdnm": "Kaveri Furnishings 100",
      "inv": [
       {
@@ -1222,7 +1222,7 @@
      ]
     },
     {
-     "ctin": "36NDJXC9197Q1ZD",
+     "ctin": "36NDJXC9197Q1ZT",
      "trdnm": "Girnar Papers 111",
      "inv": [
       {
@@ -1318,7 +1318,7 @@
      ]
     },
     {
-     "ctin": "27UJPXP8136Q1ZE",
+     "ctin": "27UJPXP8136Q1Z4",
      "trdnm": "Vihaan Foods 45",
      "inv": [
       {
@@ -1342,7 +1342,7 @@
      ]
     },
     {
-     "ctin": "33DUWXJ9341Q1ZG",
+     "ctin": "33DUWXJ9341Q1Z4",
      "trdnm": "Kaveri Furnishings 80",
      "inv": [
       {
@@ -1375,7 +1375,7 @@
      ]
     },
     {
-     "ctin": "29NSUXW5330Q1ZE",
+     "ctin": "29NSUXW5330Q1ZN",
      "trdnm": "Deepa Traders 118",
      "inv": [
       {
@@ -1471,7 +1471,7 @@
      ]
     },
     {
-     "ctin": "33RFKXD1027Q1ZF",
+     "ctin": "33RFKXD1027Q1ZK",
      "trdnm": "Bharat Packaging 63",
      "inv": [
       {
@@ -1495,7 +1495,7 @@
      ]
     },
     {
-     "ctin": "27TTVXH2555Q1ZC",
+     "ctin": "27TTVXH2555Q1ZS",
      "trdnm": "Indus Packaging 117",
      "inv": [
       {
@@ -1591,7 +1591,7 @@
      ]
     },
     {
-     "ctin": "27BFJXL4275Q1ZC",
+     "ctin": "27BFJXL4275Q1Z6",
      "trdnm": "Falak Textiles 17",
      "inv": [
       {
@@ -1615,7 +1615,7 @@
      ]
     },
     {
-     "ctin": "33NFYXG1974Q1ZE",
+     "ctin": "33NFYXG1974Q1ZR",
      "trdnm": "Chetan Papers 121",
      "inv": [
       {
@@ -1711,7 +1711,7 @@
      ]
     },
     {
-     "ctin": "29YQAXR3072Q1ZF",
+     "ctin": "29YQAXR3072Q1Z2",
      "trdnm": "Rustic Furnishings 77",
      "inv": [
       {
@@ -1753,7 +1753,7 @@
      ]
     },
     {
-     "ctin": "29VSGXM2600Q1ZD",
+     "ctin": "29VSGXM2600Q1ZC",
      "trdnm": "Omkar Hardware 49",
      "inv": [
       {
@@ -1777,7 +1777,7 @@
      ]
     },
     {
-     "ctin": "33CUPXV1869Q1ZG",
+     "ctin": "33CUPXV1869Q1ZZ",
      "trdnm": "Kaveri Chemicals 62",
      "inv": [
       {
@@ -1810,7 +1810,7 @@
      ]
     },
     {
-     "ctin": "29JASXV4715Q1ZG",
+     "ctin": "29JASXV4715Q1ZS",
      "trdnm": "Malhar Traders 60",
      "inv": [
       {
@@ -1852,7 +1852,7 @@
      ]
     },
     {
-     "ctin": "29HVQXQ7001Q1ZC",
+     "ctin": "29HVQXQ7001Q1Z1",
      "trdnm": "Deepa Papers 102",
      "inv": [
       {
@@ -1948,7 +1948,7 @@
      ]
     },
     {
-     "ctin": "27WUTXA2902Q1ZG",
+     "ctin": "27WUTXA2902Q1Z5",
      "trdnm": "Malhar Chemicals 28",
      "inv": [
       {
@@ -1990,7 +1990,7 @@
      ]
     },
     {
-     "ctin": "36FRWXN8254Q1ZD",
+     "ctin": "36FRWXN8254Q1ZW",
      "trdnm": "Jaldi Papers 114",
      "inv": [
       {
@@ -2086,7 +2086,7 @@
      ]
     },
     {
-     "ctin": "29MMAXF8612Q1ZF",
+     "ctin": "29MMAXF8612Q1ZU",
      "trdnm": "Pavan Chemicals 73",
      "inv": [
       {
@@ -2128,7 +2128,7 @@
      ]
     },
     {
-     "ctin": "27QLBXJ2538Q1ZD",
+     "ctin": "27QLBXJ2538Q1ZU",
      "trdnm": "Esha Furnishings 75",
      "inv": [
       {
@@ -2161,7 +2161,7 @@
      ]
     },
     {
-     "ctin": "33KLJXT3395Q1ZF",
+     "ctin": "33KLJXT3395Q1ZG",
      "trdnm": "Tulsi Packaging 31",
      "inv": [
       {
@@ -2203,7 +2203,7 @@
      ]
     },
     {
-     "ctin": "27TTFXU7694Q1ZF",
+     "ctin": "27TTFXU7694Q1ZD",
      "trdnm": "Neem Packaging 123",
      "inv": [
       {
@@ -2299,7 +2299,7 @@
      ]
     },
     {
-     "ctin": "27TRKXP9390Q1ZB",
+     "ctin": "27TRKXP9390Q1ZK",
      "trdnm": "Esha Logistics 42",
      "inv": [
       {
@@ -2314,7 +2314,7 @@
      ]
     },
     {
-     "ctin": "36EQPXP4084Q1ZC",
+     "ctin": "36EQPXP4084Q1Z8",
      "trdnm": "Rustic Foods 9",
      "inv": [
       {
@@ -2347,7 +2347,7 @@
      ]
     },
     {
-     "ctin": "33FKKXN3991Q1ZE",
+     "ctin": "33FKKXN3991Q1ZQ",
      "trdnm": "Lotus Traders 83",
      "inv": [
       {
@@ -2380,7 +2380,7 @@
      ]
     },
     {
-     "ctin": "33PQVXP1097Q1ZC",
+     "ctin": "33PQVXP1097Q1ZY",
      "trdnm": "Pavan Traders 84",
      "inv": [
       {
@@ -2395,7 +2395,7 @@
      ]
     },
     {
-     "ctin": "29RFWXJ3218Q1ZE",
+     "ctin": "29RFWXJ3218Q1ZM",
      "trdnm": "Neem Packaging 96",
      "inv": [
       {
@@ -2491,7 +2491,7 @@
      ]
     },
     {
-     "ctin": "36QAQXE4428Q1ZC",
+     "ctin": "36QAQXE4428Q1Z7",
      "trdnm": "Asha Chemicals 69",
      "inv": [
       {
@@ -2515,7 +2515,7 @@
      ]
     },
     {
-     "ctin": "29UCDXF3245Q1ZB",
+     "ctin": "29UCDXF3245Q1Z9",
      "trdnm": "Malhar Furnishings 61",
      "inv": [
       {
@@ -2548,7 +2548,7 @@
      ]
     },
     {
-     "ctin": "29JTPXG9087Q1ZD",
+     "ctin": "29JTPXG9087Q1ZO",
      "trdnm": "Chetan Logistics 23",
      "inv": [
       {
@@ -2581,7 +2581,7 @@
      ]
     },
     {
-     "ctin": "36LGTXA8621Q1ZA",
+     "ctin": "36LGTXA8621Q1ZY",
      "trdnm": "Girnar Packaging 91",
      "inv": [
       {
@@ -2677,7 +2677,7 @@
      ]
     },
     {
-     "ctin": "29QPEXE4740Q1ZF",
+     "ctin": "29QPEXE4740Q1ZK",
      "trdnm": "Kaveri Chemicals 26",
      "inv": [
       {
@@ -2719,7 +2719,7 @@
      ]
     },
     {
-     "ctin": "27YWLXG3094Q1ZF",
+     "ctin": "27YWLXG3094Q1ZO",
      "trdnm": "Indus Logistics 18",
      "inv": [
       {
@@ -2761,7 +2761,7 @@
      ]
     },
     {
-     "ctin": "33JEPXW7342Q1ZC",
+     "ctin": "33JEPXW7342Q1ZS",
      "trdnm": "Pavan Textiles 105",
      "inv": [
       {
@@ -2857,7 +2857,7 @@
      ]
     },
     {
-     "ctin": "33UDDXA4987Q1ZF",
+     "ctin": "33UDDXA4987Q1Z4",
      "trdnm": "Neem Packaging 126",
      "inv": [
       {
@@ -2953,7 +2953,7 @@
      ]
     },
     {
-     "ctin": "36CGKXK9512Q1ZC",
+     "ctin": "36CGKXK9512Q1Z6",
      "trdnm": "Udaan Furnishings 64",
      "inv": [
       {
@@ -2986,7 +2986,7 @@
      ]
     },
     {
-     "ctin": "27YEDXK1517Q1ZC",
+     "ctin": "27YEDXK1517Q1Z5",
      "trdnm": "Udaan Traders 110",
      "inv": [
       {
@@ -3082,7 +3082,7 @@
      ]
     },
     {
-     "ctin": "29VAQXV1383Q1ZB",
+     "ctin": "29VAQXV1383Q1ZG",
      "trdnm": "Vihaan Chemicals 53",
      "inv": [
       {
@@ -3115,7 +3115,7 @@
      ]
     },
     {
-     "ctin": "33GETXH5143Q1ZA",
+     "ctin": "33GETXH5143Q1ZB",
      "trdnm": "Neem Electricals 36",
      "inv": [
       {
@@ -3148,7 +3148,7 @@
      ]
     },
     {
-     "ctin": "29PPKXK6435Q1ZD",
+     "ctin": "29PPKXK6435Q1Z5",
      "trdnm": "Malhar Foods 125",
      "inv": [
       {
@@ -3244,7 +3244,7 @@
      ]
     },
     {
-     "ctin": "33MARXF5789Q1ZD",
+     "ctin": "33MARXF5789Q1ZX",
      "trdnm": "Girnar Hardware 37",
      "inv": [
       {
@@ -3268,7 +3268,7 @@
      ]
     },
     {
-     "ctin": "36ARGXK2549Q1ZE",
+     "ctin": "36ARGXK2549Q1ZQ",
      "trdnm": "Tulsi Chemicals 27",
      "inv": [
       {
@@ -3310,7 +3310,7 @@
      ]
     },
     {
-     "ctin": "27CNBXS8998Q1ZG",
+     "ctin": "27CNBXS8998Q1Z3",
      "trdnm": "Sagar Chemicals 108",
      "inv": [
       {
@@ -3406,7 +3406,7 @@
      ]
     },
     {
-     "ctin": "36SCNXV3713Q1ZG",
+     "ctin": "36SCNXV3713Q1ZT",
      "trdnm": "Jaldi Papers 115",
      "inv": [
       {
@@ -3502,7 +3502,7 @@
      ]
     },
     {
-     "ctin": "36FDFXE3121Q1ZG",
+     "ctin": "36FDFXE3121Q1ZZ",
      "trdnm": "Sagar Chemicals 127",
      "inv": [
       {
@@ -3598,7 +3598,7 @@
      ]
     },
     {
-     "ctin": "36CMPXC4081Q1ZB",
+     "ctin": "36CMPXC4081Q1ZY",
      "trdnm": "Tulsi Papers 78",
      "inv": [
       {
@@ -3622,7 +3622,7 @@
      ]
     },
     {
-     "ctin": "27QFNXS8771Q1ZB",
+     "ctin": "27QFNXS8771Q1Z7",
      "trdnm": "Deepa Electricals 30",
      "inv": [
       {
@@ -3646,7 +3646,7 @@
      ]
     },
     {
-     "ctin": "36SJCXY2587Q1ZC",
+     "ctin": "36SJCXY2587Q1Z8",
      "trdnm": "Deepa Logistics 85",
      "inv": [
       {
@@ -3781,7 +3781,7 @@
      ]
     },
     {
-     "ctin": "29FTUXA7327Q1ZG",
+     "ctin": "29FTUXA7327Q1Z6",
      "trdnm": "Malhar Furnishings 41",
      "inv": [
       {
@@ -3805,7 +3805,7 @@
      ]
     },
     {
-     "ctin": "36EUPXL1556Q1ZE",
+     "ctin": "36EUPXL1556Q1Z9",
      "trdnm": "Kaveri Packaging 47",
      "inv": [
       {
@@ -3820,7 +3820,7 @@
      ]
     },
     {
-     "ctin": "33RWPXF3448Q1ZE",
+     "ctin": "33RWPXF3448Q1Z1",
      "trdnm": "Kaveri Furnishings 90",
      "inv": [
       {
@@ -3916,7 +3916,7 @@
      ]
     },
     {
-     "ctin": "33SLPXW6925Q1ZF",
+     "ctin": "33SLPXW6925Q1Z1",
      "trdnm": "Yamuna Chemicals 39",
      "inv": [
       {
@@ -3931,7 +3931,7 @@
      ]
     },
     {
-     "ctin": "33DMDXN9148Q1ZE",
+     "ctin": "33DMDXN9148Q1ZU",
      "trdnm": "Udaan Traders 46",
      "inv": [
       {
@@ -3946,7 +3946,7 @@
      ]
     },
     {
-     "ctin": "36PJTXE7816Q1ZF",
+     "ctin": "36PJTXE7816Q1ZG",
      "trdnm": "Harit Papers 20",
      "inv": [
       {
@@ -3970,7 +3970,7 @@
      ]
     },
     {
-     "ctin": "36YAQXH2163Q1ZB",
+     "ctin": "36YAQXH2163Q1Z0",
      "trdnm": "Sagar Furnishings 44",
      "inv": [
       {
@@ -3985,7 +3985,7 @@
      ]
     },
     {
-     "ctin": "36CNWXF8583Q1ZF",
+     "ctin": "36CNWXF8583Q1Z7",
      "trdnm": "Indus Electricals 51",
      "inv": [
       {
@@ -4027,7 +4027,7 @@
      ]
     },
     {
-     "ctin": "27TUAXK6677Q1ZA",
+     "ctin": "27TUAXK6677Q1ZT",
      "trdnm": "Bharat Furnishings 72",
      "inv": [
       {
@@ -4051,7 +4051,7 @@
      ]
     },
     {
-     "ctin": "36GRPXR5734Q1ZD",
+     "ctin": "36GRPXR5734Q1Z3",
      "trdnm": "Pavan Traders 57",
      "inv": [
       {
@@ -4075,7 +4075,7 @@
      ]
     },
     {
-     "ctin": "27WTHXD8539Q1ZA",
+     "ctin": "27WTHXD8539Q1ZV",
      "trdnm": "Lotus Textiles 122",
      "inv": [
       {
@@ -4171,7 +4171,7 @@
      ]
     },
     {
-     "ctin": "27MQYXV9560Q1ZG",
+     "ctin": "27MQYXV9560Q1ZD",
      "trdnm": "Neem Furnishings 68",
      "inv": [
       {
@@ -4213,7 +4213,7 @@
      ]
     },
     {
-     "ctin": "29MTWXP9509Q1ZD",
+     "ctin": "29MTWXP9509Q1ZE",
      "trdnm": "Chetan Papers 38",
      "inv": [
       {
@@ -4237,7 +4237,7 @@
      ]
     },
     {
-     "ctin": "29LWKXB6183Q1ZF",
+     "ctin": "29LWKXB6183Q1ZZ",
      "trdnm": "Omkar Hardware 12",
      "inv": [
       {
@@ -4375,7 +4375,7 @@
      ]
     },
     {
-     "ctin": "33DBGXW4414Q1ZD",
+     "ctin": "33DBGXW4414Q1ZM",
      "trdnm": "Malhar Foods 99",
      "inv": [
       {
@@ -4471,7 +4471,7 @@
      ]
     },
     {
-     "ctin": "27LKBXH8580Q1ZD",
+     "ctin": "27LKBXH8580Q1ZP",
      "trdnm": "Jaldi Electricals 14",
      "inv": [
       {
@@ -4504,7 +4504,7 @@
      ]
     },
     {
-     "ctin": "29NNBXW3061Q1ZE",
+     "ctin": "29NNBXW3061Q1ZG",
      "trdnm": "Jaldi Furnishings 55",
      "inv": [
       {
@@ -4528,7 +4528,7 @@
      ]
     },
     {
-     "ctin": "36EETXU8853Q1ZA",
+     "ctin": "36EETXU8853Q1ZF",
      "trdnm": "Esha Foods 113",
      "inv": [
       {
@@ -4720,7 +4720,7 @@
      ]
     },
     {
-     "ctin": "27NUFXT8343Q1ZE",
+     "ctin": "27NUFXT8343Q1ZU",
      "trdnm": "Neem Furnishings 54",
      "inv": [
       {
@@ -4762,7 +4762,7 @@
      ]
     },
     {
-     "ctin": "33UTTXB6567Q1ZC",
+     "ctin": "33UTTXB6567Q1ZU",
      "trdnm": "Yamuna Papers 25",
      "inv": [
       {
@@ -4795,7 +4795,7 @@
      ]
     },
     {
-     "ctin": "33QJNXS7934Q1ZG",
+     "ctin": "33QJNXS7934Q1ZA",
      "trdnm": "Lotus Papers 40",
      "inv": [
       {
@@ -4828,7 +4828,7 @@
      ]
     },
     {
-     "ctin": "29QJMXQ4879Q1ZB",
+     "ctin": "29QJMXQ4879Q1ZW",
      "trdnm": "Neem Logistics 67",
      "inv": [
       {
@@ -4852,7 +4852,7 @@
      ]
     },
     {
-     "ctin": "36TAUXU9555Q1ZC",
+     "ctin": "36TAUXU9555Q1Z6",
      "trdnm": "Rustic Traders 52",
      "inv": [
       {
@@ -4885,7 +4885,7 @@
      ]
     },
     {
-     "ctin": "29KFJXK8383Q1ZD",
+     "ctin": "29KFJXK8383Q1ZL",
      "trdnm": "Girnar Textiles 94",
      "inv": [
       {
@@ -4981,7 +4981,7 @@
      ]
     },
     {
-     "ctin": "29QVBXG3053Q1ZB",
+     "ctin": "29QVBXG3053Q1ZD",
      "trdnm": "Neem Papers 107",
      "inv": [
       {
@@ -5077,7 +5077,7 @@
      ]
     },
     {
-     "ctin": "29MCYXN2578Q1ZC",
+     "ctin": "29MCYXN2578Q1ZE",
      "trdnm": "Malhar Packaging 16",
      "inv": [
       {
@@ -5101,7 +5101,7 @@
      ]
     },
     {
-     "ctin": "27EEEXY4732Q1ZC",
+     "ctin": "27EEEXY4732Q1Z3",
      "trdnm": "Falak Electricals 86",
      "inv": [
       {
@@ -5116,7 +5116,7 @@
      ]
     },
     {
-     "ctin": "36QCSXS1506Q1ZB",
+     "ctin": "36QCSXS1506Q1ZY",
      "trdnm": "Vihaan Papers 129",
      "inv": [
       {
@@ -5212,7 +5212,7 @@
      ]
     },
     {
-     "ctin": "33QEEXE3886Q1ZD",
+     "ctin": "33QEEXE3886Q1Z5",
      "trdnm": "Malhar Chemicals 120",
      "inv": [
       {
@@ -5308,7 +5308,7 @@
      ]
     },
     {
-     "ctin": "29WUHXE4436Q1ZB",
+     "ctin": "29WUHXE4436Q1Z0",
      "trdnm": "Malhar Foods 10",
      "inv": [
       {
@@ -5341,7 +5341,7 @@
      ]
     },
     {
-     "ctin": "36PJMXW3195Q1ZG",
+     "ctin": "36PJMXW3195Q1Z5",
      "trdnm": "Asha Traders 15",
      "inv": [
       {
@@ -5374,7 +5374,7 @@
      ]
     },
     {
-     "ctin": "36WAMXW6942Q1ZB",
+     "ctin": "36WAMXW6942Q1ZG",
      "trdnm": "Yamuna Packaging 97",
      "inv": [
       {
@@ -5470,7 +5470,7 @@
      ]
     },
     {
-     "ctin": "27FTQXN7603Q1ZA",
+     "ctin": "27FTQXN7603Q1Z6",
      "trdnm": "Jaldi Foods 119",
      "inv": [
       {
@@ -5566,7 +5566,7 @@
      ]
     },
     {
-     "ctin": "29SRSXJ4247Q1ZD",
+     "ctin": "29SRSXJ4247Q1ZT",
      "trdnm": "Falak Packaging 95",
      "inv": [
       {
@@ -5662,7 +5662,7 @@
      ]
     },
     {
-     "ctin": "27BLGXA1220Q1ZF",
+     "ctin": "27BLGXA1220Q1ZS",
      "trdnm": "Bharat Foods 21",
      "inv": [
       {
@@ -5695,7 +5695,7 @@
      ]
     },
     {
-     "ctin": "29WKKXH9240Q1ZB",
+     "ctin": "29WKKXH9240Q1ZA",
      "trdnm": "Kaveri Chemicals 65",
      "inv": [
       {
@@ -5728,7 +5728,7 @@
      ]
     },
     {
-     "ctin": "36VAKXJ1696Q1ZB",
+     "ctin": "36VAKXJ1696Q1ZV",
      "trdnm": "Chetan Electricals 81",
      "inv": [
       {
@@ -5752,7 +5752,7 @@
      ]
     },
     {
-     "ctin": "29JPGXG7987Q1ZG",
+     "ctin": "29JPGXG7987Q1Z0",
      "trdnm": "Vihaan Electricals 103",
      "inv": [
       {
@@ -5848,7 +5848,7 @@
      ]
     },
     {
-     "ctin": "33DFEXR3820Q1ZC",
+     "ctin": "33DFEXR3820Q1ZL",
      "trdnm": "Indus Chemicals 48",
      "inv": [
       {
@@ -5881,7 +5881,7 @@
      ]
     },
     {
-     "ctin": "29QCFXS3938Q1ZE",
+     "ctin": "29QCFXS3938Q1ZQ",
      "trdnm": "Indus Furnishings 22",
      "inv": [
       {
@@ -5905,7 +5905,7 @@
      ]
     },
     {
-     "ctin": "27YDAXV7452Q1ZB",
+     "ctin": "27YDAXV7452Q1ZL",
      "trdnm": "Esha Chemicals 124",
      "inv": [
       {
@@ -6001,7 +6001,7 @@
      ]
     },
     {
-     "ctin": "36PJGXQ3065Q1ZG",
+     "ctin": "36PJGXQ3065Q1ZO",
      "trdnm": "Yamuna Electricals 66",
      "inv": [
       {
@@ -6025,7 +6025,7 @@
      ]
     },
     {
-     "ctin": "33HKFXQ1953Q1ZG",
+     "ctin": "33HKFXQ1953Q1Z0",
      "trdnm": "Malhar Furnishings 93",
      "inv": [
       {
@@ -6147,7 +6147,7 @@
    ],
    "cdnr": [
     {
-     "ctin": "29MCYXN2578Q1ZC",
+     "ctin": "29MCYXN2578Q1ZE",
      "trdnm": "Malhar Packaging 16",
      "nt": [
       {
@@ -6162,7 +6162,7 @@
      ]
     },
     {
-     "ctin": "27YWLXG3094Q1ZF",
+     "ctin": "27YWLXG3094Q1ZO",
      "trdnm": "Indus Logistics 18",
      "nt": [
       {
@@ -6177,7 +6177,7 @@
      ]
     },
     {
-     "ctin": "36PJMXW3195Q1ZG",
+     "ctin": "36PJMXW3195Q1Z5",
      "trdnm": "Asha Traders 15",
      "nt": [
       {
@@ -6192,7 +6192,7 @@
      ]
     },
     {
-     "ctin": "27BFJXL4275Q1ZC",
+     "ctin": "27BFJXL4275Q1Z6",
      "trdnm": "Falak Textiles 17",
      "nt": [
       {

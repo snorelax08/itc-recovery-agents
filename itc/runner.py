@@ -7,12 +7,12 @@ import json
 import logging
 import uuid
 
-from .agents import Team, build
-from .domain import Cause
+from .agents import Team, build, question, reported_row, template_message
+from .domain import Cause, Dataset, Note
 from .llm import LLM, ModelUnavailable
 from .loader import load
 from .matcher import Case, owner, reconcile, rupees_at_stake
-from .rules import rules_for
+from .rules import law_by_code, rules_for
 from .store import Store
 from .tools import ToolBox
 
@@ -44,15 +44,27 @@ def start(store: Store, folder: str, mode: str, model: str = "") -> str:
     run_id = uuid.uuid4().hex[:10]
     stats = {
         "invoices": len(ds.books), "matched": len(result.matched), "cases": len(result.cases),
-        "period": ds.period, "matched_tax": round(sum(ds.index[a].tax for a, _ in result.matched), 2),
+        "period": ds.period, "unchecked": ds.unchecked, "matched_tax": round(sum(ds.index[a].tax for a, _ in result.matched), 2),
     }  # fmt: skip
     store.add_run(run_id, mode, model, str(folder), stats, [{"id": c.id, "data": c.to_dict()} for c in result.cases])
     return run_id
 
 
+def dataset(store: Store, run: dict) -> Dataset:
+    """The uploaded files, plus any answers that came in since."""
+    ds = load(run["folder"])
+    for r in store.replies(run["id"]):
+        note = Note(f"N-R{r['id']}", r["at"][:10], r["gstin"], r["author"], r["text"])
+        ds.notes.append(note)
+        ds.index[note.id] = note
+    return ds
+
+
 def _finish(store: Store, run_id: str, ds, case: Case, by: str, finding: dict, draft: str = "", **spent) -> None:
     cause = finding["cause"]
-    finding = {**finding, "rules": [c["id"] for c in rules_for(cause)]}
+    finding = {"law": law_by_code(cause), **finding, "rules": [c["id"] for c in rules_for(cause)]}
+    if cause == Cause.INSUFFICIENT_EVIDENCE:  # nobody can be told to fix anything yet, so ask
+        draft = question(ds, case)
     store.set_case(
         run_id, case.id, status="done", answered_by=by, cause=cause, owner=owner(cause),
         rupees=rupees_at_stake(ds, case, cause), finding=finding, draft=draft,
@@ -66,12 +78,12 @@ def _rule_finding(case: Case) -> dict:
 
 def process(store: Store, run_id: str, llm: LLM | None = None, tools: ToolBox | None = None) -> dict:
     """Works through unfinished cases. Safe to call again after a crash."""
-    from .agents import template_message
-
     run = store.run(run_id)
     if not run:
         raise KeyError(run_id)
-    ds = load(run["folder"])
+    ds = dataset(store, run)
+    answered = {r["case_id"]: r["id"] for r in store.replies(run_id)}
+    fresh = {c.id: c for c in reconcile(ds).cases} if answered else {}
     tools = tools or ToolBox(ds)
     mode = run["mode"]
     if mode != "rules" and llm is None:
@@ -83,10 +95,15 @@ def process(store: Store, run_id: str, llm: LLM | None = None, tools: ToolBox | 
             if row["status"] == "done":
                 continue
             case = Case(**row["data"])
+            before = 0
+            if case.id in answered:  # look again with the reply on file, and keep the earlier steps
+                case = fresh.get(case.id, case)
+                store.set_case(run_id, case.id, data=case.to_dict())
+                before = max(s["seq"] for s in store.steps(run_id, case.id) if s["kind"] == "reply")
             if mode == "rules" or case.rule_confident:
                 f = _rule_finding(case)
-                message = template_message(ds, case, f["cause"]) if owner(f["cause"]) == "supplier" else ""
-                store.add_step(run_id, case.id, 1, "rules", "finding", f)
+                message = template_message(ds, case, f["cause"], reported_row(ds, f)) if owner(f["cause"]) == "supplier" else ""
+                store.add_step(run_id, case.id, before + 1, "rules", "finding", f)
                 _finish(store, run_id, ds, case, "rules", f, message)
                 continue
             store.set_case(run_id, case.id, status="working")
@@ -95,7 +112,7 @@ def process(store: Store, run_id: str, llm: LLM | None = None, tools: ToolBox | 
                 store.add_step(run_id, case_id, seq, actor, kind, payload, tokens, seconds)
 
             graph = build(mode, Team(ds, case, llm, tools, record), cp)
-            config = {"configurable": {"thread_id": f"{run_id}:{case.id}"}, "recursion_limit": 60}
+            config = {"configurable": {"thread_id": f"{run_id}:{case.id}" + (f":{answered[case.id]}" if before else "")}, "recursion_limit": 60}
             snapshot = graph.get_state(config)
             try:
                 # Do not trust `snapshot.next` here: if the process died after a step's result was written
@@ -104,7 +121,7 @@ def process(store: Store, run_id: str, llm: LLM | None = None, tools: ToolBox | 
                 if snapshot.values.get("done"):
                     state = snapshot.values
                 else:
-                    state = graph.invoke(None if snapshot.values else {"seq": 0}, config, durability="sync")
+                    state = graph.invoke(None if snapshot.values else {"seq": before}, config, durability="sync")
             except ModelUnavailable as e:
                 failed += 1
                 store.set_case(run_id, case.id, status="failed", finding={"error": str(e)})

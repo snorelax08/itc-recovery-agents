@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -94,9 +95,24 @@ CAUSES: dict[Cause, CauseInfo] = {
 }
 
 
+def check_digit(first14: str) -> str:
+    """The last character of a GSTIN is worked out from the other 14, so most typing mistakes can be seen."""
+    marks = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    total = 0
+    for i, ch in enumerate(first14):
+        x = marks.index(ch) * (i % 2 + 1)
+        total += x // 36 + x % 36
+    return marks[-total % 36]
+
+
+def valid_gstin(g: str) -> bool:
+    shape = re.fullmatch(r"\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]{3}", g)
+    return bool(shape) and check_digit(g[:14]) == g[14]
+
+
 @dataclass(frozen=True)
 class Row:
-    """One line from any input file. `kind` is books | gstr2b | credit_note | ims."""
+    """One line from any input file. `kind` is books | gstr2b | credit_note | ims | bill."""
 
     id: str
     kind: str
@@ -162,9 +178,11 @@ class Dataset:
     ims: list[Row]
     filings: list[Filing]
     notes: list[Note]
+    bills: list[Row] = field(default_factory=list)  # what the supplier's own bill says, when we have it
+    unchecked: list[str] = field(default_factory=list)  # what the files held that this app does not compare
     index: dict = field(default_factory=dict)
 
     def __post_init__(self):
-        for group in (self.books, self.gstr2b, self.credit_notes, self.ims, self.filings, self.notes):
+        for group in (self.books, self.gstr2b, self.credit_notes, self.ims, self.filings, self.notes, self.bills):
             for item in group:
                 self.index[item.id] = item

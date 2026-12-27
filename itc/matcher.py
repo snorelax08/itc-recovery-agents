@@ -13,7 +13,7 @@ from itertools import combinations
 
 from rapidfuzz.distance import DamerauLevenshtein
 
-from .domain import CAUSES, Cause, Dataset, Row
+from .domain import CAUSES, Cause, Dataset, Row, valid_gstin
 
 TOLERANCE = 1.0  # rupees, per amount
 
@@ -83,6 +83,7 @@ KEYWORDS = [
     (r"we typed|on our side|entered here|mistake by us|typing mistake", Cause.BOOKS_ENTRY_ERROR),
     (r"our return shows|we reported|our software|our gstr-1.*should be|will amend", Cause.SUPPLIER_REPORTING_ERROR),
     (r"left out|not uploaded|retail|b2c|forgot|missed in", Cause.INVOICE_NOT_REPORTED),
+    (r"(not|haven't|yet to) (yet )?(been )?fil(e|ed)\b.*|return is pending|will file", Cause.SUPPLIER_NOT_FILED),
     (r"same bill|second copy|booked again", Cause.DUPLICATE_BOOKING),
 ]
 
@@ -95,6 +96,21 @@ def keyword_cause(notes: list, allowed: set[Cause]) -> tuple[Cause | None, list[
     return None, []
 
 
+def bill_for(ds: Dataset, ours: Row, theirs: Row) -> Row | None:
+    """The supplier's bill for this pair. It has to fit one side by number, or by supplier, date and amounts."""
+    for b in ds.bills:
+        same_supplier = b.gstin in (ours.gstin, theirs.gstin) or b.gstin[2:12] in (ours.gstin[2:12], theirs.gstin[2:12])
+        if same_supplier and (normalise(b.number) in (normalise(ours.number), normalise(theirs.number))
+                              or any(b.date == r.date and same_amounts(b, r) for r in (ours, theirs))):  # fmt: skip
+            return b
+    return None
+
+
+def says(bill: Row, row: Row) -> bool:
+    """True if the bill agrees with this row on supplier, number and amounts."""
+    return bill.gstin == row.gstin and normalise(bill.number) == normalise(row.number) and same_amounts(bill, row)
+
+
 def _money(x: float) -> str:
     return f"Rs {x:,.2f}"
 
@@ -105,13 +121,26 @@ def _investigate(ds: Dataset, row: Row, matched_books: dict[str, Row], free: lis
     notes = notes_for(ds, row, settled)
     case.note_ids = [n.id for n in notes]
 
-    def done(cause: Cause, sure: bool, related: list[str], why: str, evidence: list[str] | None = None) -> Case:
+    def done(cause: Cause, sure: bool, related: list[str], why: str, evidence: list[str] | None = None, proof=False) -> Case:
         case.rule_cause = cause
-        case.rule_confident = sure and (not notes or cause in RECORD_DECIDES)
+        case.rule_confident = proof or (sure and (not notes or cause in RECORD_DECIDES))
         case.related = related
         case.rule_evidence = [row.id, *(evidence if evidence is not None else related)]
         case.summary = why
         return case
+
+    def by_bill(other: Row, why: str) -> Case | None:
+        """The bill is what both sides copied from, so it shows whose copy is wrong. No admission is needed."""
+        bill = bill_for(ds, row, other)
+        if not bill:
+            return None
+        us, them = says(bill, row), says(bill, other)
+        cause = {(True, False): Cause.SUPPLIER_REPORTING_ERROR, (False, True): Cause.BOOKS_ENTRY_ERROR}.get((us, them))
+        verdict = {Cause.SUPPLIER_REPORTING_ERROR: "The bill agrees with our books.", Cause.BOOKS_ENTRY_ERROR: "The bill agrees with GSTR-2B."}
+        if us and them:  # the same invoice, only written in two styles
+            return done(Cause.NO_ISSUE, True, [other.id, bill.id], f"{why} The bill agrees with both.", proof=True)
+        text = verdict.get(cause, "The bill agrees with neither side, so a person must look.")
+        return done(cause or Cause.INSUFFICIENT_EVIDENCE, True, [other.id, bill.id], f"{why} {text}", proof=True)
 
     base = f"Invoice {row.number} ({_money(row.taxable)} + tax {_money(row.tax)})"
 
@@ -136,19 +165,34 @@ def _investigate(ds: Dataset, row: Row, matched_books: dict[str, Row], free: lis
             for combo in combinations(supplier_rows, k):
                 if same_no in combo and close(sum(b.taxable for b in combo), row.taxable):
                     return done(Cause.SPLIT_INVOICE, True, [b.id for b in combo], why)
+        if case_by_bill := by_bill(same_no, why):
+            return case_by_bill
         cause, ev = keyword_cause(notes, {Cause.BOOKS_ENTRY_ERROR, Cause.SUPPLIER_REPORTING_ERROR})
         return done(cause or Cause.INSUFFICIENT_EVIDENCE, False, [same_no.id], why, [same_no.id, *ev])
 
-    elsewhere = [b for b in free if b.gstin != row.gstin and normalise(b.number) == normalise(row.number)
-                 and close(b.taxable, row.taxable)]  # fmt: skip
+    def number_gap(b: Row) -> int:
+        return DamerauLevenshtein.distance(normalise(b.number), normalise(row.number))
+
+    elsewhere = [b for b in free if b.gstin != row.gstin and close(b.taxable, row.taxable)
+                 and (number_gap(b) == 0 or (number_gap(b) <= 2 and b.gstin[2:12] == row.gstin[2:12] and same_amounts(b, row)))]  # fmt: skip
     if elsewhere:
-        why = f"{base} is in GSTR-2B under a different supplier GSTIN."
-        return done(Cause.BOOKS_ENTRY_ERROR, True, [elsewhere[0].id], why)
+        other = min(elsewhere, key=number_gap)
+        why = f"{base} is in GSTR-2B under a different supplier GSTIN, {other.gstin}."
+        if case_by_bill := by_bill(other, why):
+            return case_by_bill
+        if valid_gstin(other.gstin) and not valid_gstin(row.gstin) and number_gap(other) == 0:
+            return done(Cause.BOOKS_ENTRY_ERROR, True, [other.id], f"{why} The GSTIN in our books fails its check digit.")
+        # Both numbers can be real: suppliers have one GSTIN per state and sometimes report from the wrong one.
+        cause, ev = keyword_cause(notes, {Cause.BOOKS_ENTRY_ERROR, Cause.SUPPLIER_REPORTING_ERROR})
+        return done(cause or Cause.INSUFFICIENT_EVIDENCE, False, [other.id], why, [other.id, *ev])
 
     twins = [b for b in supplier_rows if same_amounts(b, row)]
     if twins:
         t = twins[0]
         why = f"{base} is not in GSTR-2B, but {t.number} from the same supplier has the same amount."
+        if number_gap(t) <= 2 or serial(t.number) == serial(row.number):
+            if case_by_bill := by_bill(t, why):
+                return case_by_bill
         if serial(t.number) == serial(row.number):
             return done(Cause.NO_ISSUE, False, [t.id], why)
         if DamerauLevenshtein.distance(normalise(t.number), normalise(row.number)) <= 2:
@@ -169,7 +213,8 @@ def _investigate(ds: Dataset, row: Row, matched_books: dict[str, Row], free: lis
         return done(Cause.SUPPLIER_NOT_FILED, True, [filing.id], why)
     if filing and filing.filed_on > ds.cutoff:
         return done(Cause.FILED_AFTER_CUTOFF, True, [filing.id], why)
-    cause, ev = keyword_cause(notes, {Cause.REPORTED_UNDER_OTHER_GSTIN, Cause.INVOICE_NOT_REPORTED})
+    cause, ev = keyword_cause(notes, {Cause.REPORTED_UNDER_OTHER_GSTIN, Cause.INVOICE_NOT_REPORTED}
+                              | (set() if filing else {Cause.SUPPLIER_NOT_FILED}))  # fmt: skip
     if filing:
         return done(cause or Cause.INVOICE_NOT_REPORTED, True, [filing.id], why, [filing.id, *ev])
     return done(cause or Cause.INSUFFICIENT_EVIDENCE, False, [], why, ev)

@@ -49,6 +49,11 @@ decisions = Table(  # append-only
     Column("case_id", String), Column("decision", String), Column("text", Text), Column("by", String), Column("at", String),
 )  # fmt: skip
 
+replies = Table(  # answers typed in by the user, so a case can be looked at again
+    "replies", meta, Column("id", Integer, primary_key=True, autoincrement=True), Column("run_id", String),
+    Column("case_id", String), Column("gstin", String), Column("author", String), Column("text", Text), Column("at", String),
+)  # fmt: skip
+
 
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
@@ -123,6 +128,20 @@ class Store:
 
     def count_steps(self, run_id: str) -> int:
         return self._rows(select(func.count().label("n")).select_from(steps).where(steps.c.run_id == run_id))[0]["n"]
+
+    def reply(self, run_id: str, case_id: str, gstin: str, author: str, text: str) -> None:
+        """Files the answer and puts the case back in the queue, in one transaction."""
+        seq = max((s["seq"] for s in self.steps(run_id, case_id)), default=0) + 1
+        self._do(
+            insert(replies).values(run_id=run_id, case_id=case_id, gstin=gstin, author=author, text=text, at=now()),
+            insert(steps).values(run_id=run_id, case_id=case_id, seq=seq, actor=author, kind="reply", payload={"text": text},
+                                 tokens=0, seconds=0.0, at=now()),
+            update(cases).where(cases.c.run_id == run_id, cases.c.id == case_id).values(status="waiting", draft="", draft_status=None),
+            update(runs).where(runs.c.id == run_id).values(status="running"),
+        )  # fmt: skip
+
+    def replies(self, run_id: str) -> list[dict]:
+        return self._rows(select(replies).where(replies.c.run_id == run_id).order_by(replies.c.id))
 
     def decide(self, run_id: str, case_id: str, decision: str, text: str, by: str) -> None:
         self._do(

@@ -28,6 +28,12 @@ def finding(cause, ids, admitted_by="supplier"):
     return say(mistake_admitted_by=admitted_by, reason="r", cause=cause, evidence_ids=ids)
 
 
+def legal(passage="Rule 36(4)", query="input tax credit supplier details furnished FORM GSTR-1"):
+    """The two model replies of the law step: a search, then a pick."""
+    return [Reply(tool_calls=[{"id": "c-law", "name": "search_law", "args": {"query": query}}], tokens_in=100, tokens_out=10, seconds=0.01),
+            say(why="It states the rule.", passage=passage)]  # fmt: skip
+
+
 def say(**value):
     return Reply(text=json.dumps(value), tokens_in=100, tokens_out=10, seconds=0.01)
 
@@ -55,6 +61,10 @@ def oracle(ds):
     def reply(messages, tools, schema):
         if schema and "brief" in schema["properties"]:
             return say(brief="Check the filing record first.")
+        if schema and "passage" in schema["properties"]:
+            return say(why="w", passage=schema["properties"]["passage"]["enum"][0])
+        if tools and tools[0]["function"]["name"] == "search_law":
+            return legal()[0]
         if schema:  # the investigator's answer
             row_id = json.loads(messages[1]["content"].split("The row: ")[1].split("\n")[0])["id"]
             c = cases[row_id]
