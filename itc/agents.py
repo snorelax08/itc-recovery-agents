@@ -73,10 +73,11 @@ Use only the facts given, in plain words. Write invoice numbers exactly as given
 
 LAW_SEARCH = """You find the legal basis for a conclusion about one GST invoice. Call search_law once with a short query of 5 to 12 words.
 Search for the general rule, not for this case: when credit is allowed, what the supplier must report, how a reporting mistake is corrected, or what a valid invoice must show.
+If the mistake is on our own side, search for the tax invoice we must hold and the particulars it must contain, not for corrections by the supplier.
 Use words a law would use: input tax credit, details of outward supplies furnished by supplier, FORM GSTR-1, FORM GSTR-2B, rectify error or omission, tax invoice particulars, consecutive serial number, credit note, due date."""
 
 LAW_PICK = """You choose the legal basis for a conclusion about one GST invoice. You see five passages of official text, closest match first.
-Laws speak in general words and never describe this exact case. "Details of outward supplies" means what the supplier reported in GSTR-1. "Rectify" means correct a mistake in it.
+Laws speak in general words and never describe this exact case. "Details of outward supplies" means what the supplier reported in GSTR-1. "Rectify" means correct a mistake in it. A "return" is GSTR-3B, a different form, so rules on returns do not cover mistakes in GSTR-1.
 If the supplier made the mistake, look for the rule on reporting or rectifying it, or on credit needing the supplier's report.
 If our own books are wrong, look for the rule on the invoice we must hold or what an invoice must show.
 Reply in JSON.
@@ -335,13 +336,15 @@ class Team:
         if self._over_budget(s):
             return {"finding": {**f, "law": fallback}}
         info = CAUSES[Cause(f["cause"])]
-        ask = f"Conclusion: {info.meaning}\nWhat happens next: {info.next_step}\nReason given: {f.get('reason', '')}"
+        whose = {"supplier": "The supplier. It concerns what the supplier reported in GSTR-1.",
+                 "us": "Our own side. The supplier's reporting is fine."}.get(info.owner, "Nobody.")  # fmt: skip
+        ask = f"Conclusion: {info.meaning}\nWho made the mistake: {whose}\nWhat happens next: {info.next_step}\nReason given: {f.get('reason', '')}"
         r = self.llm.chat([{"role": "system", "content": LAW_SEARCH}, {"role": "user", "content": ask}], tools=[SEARCH_LAW_SPEC], max_tokens=120)
         s = {**s, **self._spend(s, r)}
         asked = next((str(c["args"].get("query") or "") for c in r.tool_calls if c["name"] == "search_law"), "")
         query = (asked or info.meaning)[:300]
         hits = search_law(query, llm=self.llm)
-        shown = "\n\n".join(f"[{p['id']}] {p['source']}\n{p['text'][:900]}" for p in hits)
+        shown = "\n\n".join(f"[{p['id']}] {p['source']}: {p['title']}\n{p['text'][:900]}" for p in hits)
         r2 = self.llm.chat([{"role": "system", "content": LAW_PICK}, {"role": "user", "content": f"{ask}\n\nPassages:\n{shown}"}],
                            schema=law_schema([p["id"] for p in hits]), max_tokens=160)  # fmt: skip
         spent = self._spend(s, r2)
