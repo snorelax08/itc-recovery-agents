@@ -1,0 +1,89 @@
+{
+ "file": "dev-small.jsonl",
+ "without_bills": {
+  "purchase_entries": 387,
+  "credit_notes_not_checked": 14,
+  "problems": {
+   "amount_mismatch": {
+    "found": 23
+   },
+   "duplicate": {
+    "found": 17
+   },
+   "gstin_mismatch": {
+    "found": 18
+   },
+   "missing_in_2b": {
+    "found": 32
+   }
+  },
+  "bills_without_a_flag": {
+   "left alone": 281,
+   "number differs": 4
+  },
+  "missed": [],
+  "verdicts": {
+   "amount_mismatch": {
+    "INSUFFICIENT_EVIDENCE (unsure)": 23
+   },
+   "duplicate": {
+    "DUPLICATE_BOOKING": 17
+   },
+   "gstin_mismatch": {
+    "BOOKS_ENTRY_ERROR": 12,
+    "INSUFFICIENT_EVIDENCE (unsure)": 6
+   },
+   "missing_in_2b": {
+    "INSUFFICIENT_EVIDENCE (unsure)": 32
+   },
+   "number_differs": {
+    "NO_ISSUE (unsure)": 1,
+    "INSUFFICIENT_EVIDENCE (unsure)": 3
+   }
+  }
+ },
+ "with_bills": {
+  "purchase_entries": 387,
+  "credit_notes_not_checked": 14,
+  "problems": {
+   "amount_mismatch": {
+    "found": 23
+   },
+   "duplicate": {
+    "found": 17
+   },
+   "gstin_mismatch": {
+    "found": 18
+   },
+   "missing_in_2b": {
+    "found": 32
+   }
+  },
+  "bills_without_a_flag": {
+   "left alone": 281,
+   "number differs": 4
+  },
+  "missed": [],
+  "verdicts": {
+   "amount_mismatch": {
+    "SUPPLIER_REPORTING_ERROR": 11,
+    "BOOKS_ENTRY_ERROR": 11,
+    "INSUFFICIENT_EVIDENCE": 1
+   },
+   "duplicate": {
+    "DUPLICATE_BOOKING": 17
+   },
+   "gstin_mismatch": {
+    "BOOKS_ENTRY_ERROR": 11,
+    "INSUFFICIENT_EVIDENCE": 2,
+    "SUPPLIER_REPORTING_ERROR": 5
+   },
+   "missing_in_2b": {
+    "INSUFFICIENT_EVIDENCE (unsure)": 32
+   },
+   "number_differs": {
+    "BOOKS_ENTRY_ERROR": 4
+   }
+  }
+ }
+}

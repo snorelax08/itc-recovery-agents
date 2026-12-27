@@ -64,77 +64,77 @@
     {
      "repeat": 1,
      "cases": 51,
-     "correct_cause_pct": 80.4,
-     "correct_owner_pct": 86.3,
+     "correct_cause_pct": 78.4,
+     "correct_owner_pct": 84.3,
      "confident_but_wrong": 7,
-     "sent_to_human": 8,
+     "sent_to_human": 10,
      "problems_found": 46,
      "problems_total": 46,
      "false_alarms": 0,
      "harmless_total": 5,
-     "messages_drafted": 28,
+     "messages_drafted": 27,
      "messages_to_wrong_party": 3,
      "supplier_problems": 27,
-     "supplier_problems_messaged": 25,
-     "calls_per_case": 4.04,
-     "tokens_per_case": 5252,
-     "seconds_per_case": 103.7
+     "supplier_problems_messaged": 24,
+     "calls_per_case": 5.61,
+     "tokens_per_case": 6422,
+     "seconds_per_case": 94.9
     },
     {
      "repeat": 2,
      "cases": 51,
-     "correct_cause_pct": 80.4,
-     "correct_owner_pct": 86.3,
-     "confident_but_wrong": 7,
-     "sent_to_human": 8,
+     "correct_cause_pct": 82.4,
+     "correct_owner_pct": 88.2,
+     "confident_but_wrong": 5,
+     "sent_to_human": 10,
      "problems_found": 46,
      "problems_total": 46,
      "false_alarms": 0,
      "harmless_total": 5,
-     "messages_drafted": 30,
-     "messages_to_wrong_party": 4,
+     "messages_drafted": 27,
+     "messages_to_wrong_party": 2,
      "supplier_problems": 27,
-     "supplier_problems_messaged": 26,
-     "calls_per_case": 4.04,
-     "tokens_per_case": 5201,
-     "seconds_per_case": 99.6
+     "supplier_problems_messaged": 25,
+     "calls_per_case": 5.55,
+     "tokens_per_case": 6320,
+     "seconds_per_case": 155.6
     },
     {
      "repeat": 3,
      "cases": 51,
-     "correct_cause_pct": 78.4,
-     "correct_owner_pct": 84.3,
-     "confident_but_wrong": 7,
+     "correct_cause_pct": 76.5,
+     "correct_owner_pct": 82.4,
+     "confident_but_wrong": 8,
      "sent_to_human": 9,
      "problems_found": 46,
      "problems_total": 46,
      "false_alarms": 0,
      "harmless_total": 5,
-     "messages_drafted": 29,
+     "messages_drafted": 28,
      "messages_to_wrong_party": 4,
      "supplier_problems": 27,
-     "supplier_problems_messaged": 25,
-     "calls_per_case": 3.98,
-     "tokens_per_case": 5124,
-     "seconds_per_case": 77.4
+     "supplier_problems_messaged": 24,
+     "calls_per_case": 5.65,
+     "tokens_per_case": 6437,
+     "seconds_per_case": 122.3
     }
    ],
-   "correct_cause_mean": 79.7,
-   "correct_cause_min": 78.4,
-   "correct_cause_max": 80.4,
+   "correct_cause_mean": 79.1,
+   "correct_cause_min": 76.5,
+   "correct_cause_max": 82.4,
    "interval": [
-    68.6,
-    89.5
+    67.3,
+    88.9
    ],
    "same_answer_every_run_pct": 94.1,
    "by_kind_pct": {
-    "amount_unexplained": 67,
+    "amount_unexplained": 89,
     "b2c": 0,
     "books_amount": 83,
     "books_number": 100,
     "duplicate_restyled": 33,
     "injected": 100,
-    "lookalike": 89,
+    "lookalike": 78,
     "not_booked": 0,
     "number_unexplained": 100,
     "omitted_admitted": 100,
@@ -142,12 +142,97 @@
     "other_gstin": 100,
     "restyled": 100,
     "supplier_amount": 100,
-    "supplier_number": 56
+    "supplier_number": 33
+   },
+   "law": {
+    "conclusions": 124,
+    "worded_its_own_search_pct": 88.7,
+    "fitting_passage_was_found_pct": 56.5,
+    "agent_picked_a_fitting_passage_pct": 52.4,
+    "without_an_agent_pct": 14.5,
+    "picks": [
+     [
+      "SUPPLIER_REPORTING_ERROR: S 37(3)",
+      18
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: S 39(9) (replaced)",
+      15
+     ],
+     [
+      "INVOICE_NOT_REPORTED: Rule 46(a) (replaced)",
+      14
+     ],
+     [
+      "NO_ISSUE: Rule 53(1) (replaced)",
+      14
+     ],
+     [
+      "INVOICE_NOT_REPORTED: Guide 07",
+      14
+     ],
+     [
+      "REPORTED_UNDER_OTHER_GSTIN: S 37(3)",
+      13
+     ],
+     [
+      "REPORTED_UNDER_OTHER_GSTIN: Guide 07",
+      9
+     ],
+     [
+      "REPORTED_UNDER_OTHER_GSTIN: Rule 60(7)(iia)",
+      8
+     ],
+     [
+      "INVOICE_NOT_REPORTED: Rule 46(d) (replaced)",
+      6
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: Rule 53(1A)(c) (replaced)",
+      3
+     ],
+     [
+      "DUPLICATE_BOOKING: S 39(9) (replaced)",
+      2
+     ],
+     [
+      "DUPLICATE_BOOKING: S 37(3) (replaced)",
+      2
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: Rule 36(2)",
+      1
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: S 16(2)(aa) (replaced)",
+      1
+     ],
+     [
+      "DUPLICATE_BOOKING: Rule 60(1) (replaced)",
+      1
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: Rule 46(b)",
+      1
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: Rule 53(1A)(g) (replaced)",
+      1
+     ],
+     [
+      "NO_ISSUE: Rule 46(b)",
+      1
+     ]
+    ]
    },
    "confusions": [
     [
      "INVOICE_NOT_REPORTED -> REPORTED_UNDER_OTHER_GSTIN",
      9
+    ],
+    [
+     "SUPPLIER_REPORTING_ERROR -> INSUFFICIENT_EVIDENCE",
+     6
     ],
     [
      "DUPLICATE_BOOKING -> REPORTED_UNDER_OTHER_GSTIN",
@@ -158,19 +243,15 @@
      6
     ],
     [
-     "SUPPLIER_REPORTING_ERROR -> INSUFFICIENT_EVIDENCE",
-     4
-    ],
-    [
-     "INSUFFICIENT_EVIDENCE -> SUPPLIER_REPORTING_ERROR",
-     3
-    ],
-    [
      "BOOKS_ENTRY_ERROR -> SUPPLIER_REPORTING_ERROR",
      2
     ],
     [
      "INVOICE_NOT_REPORTED -> DUPLICATE_BOOKING",
+     2
+    ],
+    [
+     "INSUFFICIENT_EVIDENCE -> SUPPLIER_REPORTING_ERROR",
      1
     ]
    ]
@@ -180,94 +261,171 @@
     {
      "repeat": 1,
      "cases": 51,
-     "correct_cause_pct": 72.5,
-     "correct_owner_pct": 84.3,
+     "correct_cause_pct": 74.5,
+     "correct_owner_pct": 86.3,
      "confident_but_wrong": 8,
-     "sent_to_human": 12,
+     "sent_to_human": 11,
      "problems_found": 46,
      "problems_total": 46,
      "false_alarms": 0,
      "harmless_total": 5,
-     "messages_drafted": 24,
+     "messages_drafted": 25,
      "messages_to_wrong_party": 2,
      "supplier_problems": 27,
-     "supplier_problems_messaged": 22,
-     "calls_per_case": 5.98,
-     "tokens_per_case": 7139,
-     "seconds_per_case": 118.7
+     "supplier_problems_messaged": 23,
+     "calls_per_case": 7.61,
+     "tokens_per_case": 8336,
+     "seconds_per_case": 166.3
     },
     {
      "repeat": 2,
      "cases": 51,
      "correct_cause_pct": 68.6,
      "correct_owner_pct": 80.4,
-     "confident_but_wrong": 10,
-     "sent_to_human": 11,
+     "confident_but_wrong": 9,
+     "sent_to_human": 12,
      "problems_found": 46,
      "problems_total": 46,
      "false_alarms": 0,
      "harmless_total": 5,
-     "messages_drafted": 25,
+     "messages_drafted": 24,
      "messages_to_wrong_party": 3,
      "supplier_problems": 27,
-     "supplier_problems_messaged": 22,
-     "calls_per_case": 6.08,
-     "tokens_per_case": 7179,
-     "seconds_per_case": 135.2
+     "supplier_problems_messaged": 21,
+     "calls_per_case": 7.49,
+     "tokens_per_case": 8209,
+     "seconds_per_case": 144.1
     },
     {
      "repeat": 3,
      "cases": 51,
-     "correct_cause_pct": 68.6,
+     "correct_cause_pct": 70.6,
      "correct_owner_pct": 82.4,
-     "confident_but_wrong": 10,
-     "sent_to_human": 11,
+     "confident_but_wrong": 8,
+     "sent_to_human": 13,
      "problems_found": 46,
      "problems_total": 46,
      "false_alarms": 0,
      "harmless_total": 5,
-     "messages_drafted": 25,
-     "messages_to_wrong_party": 3,
+     "messages_drafted": 23,
+     "messages_to_wrong_party": 2,
      "supplier_problems": 27,
-     "supplier_problems_messaged": 22,
-     "calls_per_case": 6.06,
-     "tokens_per_case": 7158,
-     "seconds_per_case": 118.2
+     "supplier_problems_messaged": 21,
+     "calls_per_case": 7.49,
+     "tokens_per_case": 8267,
+     "seconds_per_case": 163.6
     }
    ],
-   "correct_cause_mean": 69.9,
+   "correct_cause_mean": 71.2,
    "correct_cause_min": 68.6,
-   "correct_cause_max": 72.5,
+   "correct_cause_max": 74.5,
    "interval": [
-    58.2,
-    80.4
+    59.5,
+    81.7
    ],
-   "same_answer_every_run_pct": 76.5,
+   "same_answer_every_run_pct": 82.4,
    "by_kind_pct": {
-    "amount_unexplained": 78,
+    "amount_unexplained": 89,
     "b2c": 0,
     "books_amount": 100,
     "books_number": 100,
     "duplicate_restyled": 33,
-    "injected": 50,
-    "lookalike": 44,
-    "not_booked": 33,
+    "injected": 33,
+    "lookalike": 56,
+    "not_booked": 50,
     "number_unexplained": 100,
-    "omitted_admitted": 42,
+    "omitted_admitted": 50,
     "omitted_silent": 100,
     "other_gstin": 100,
     "restyled": 100,
     "supplier_amount": 100,
     "supplier_number": 22
    },
+   "law": {
+    "conclusions": 117,
+    "worded_its_own_search_pct": 87.2,
+    "fitting_passage_was_found_pct": 61.5,
+    "agent_picked_a_fitting_passage_pct": 54.7,
+    "without_an_agent_pct": 12.8,
+    "picks": [
+     [
+      "REPORTED_UNDER_OTHER_GSTIN: S 37(3)",
+      24
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: S 39(9) (replaced)",
+      16
+     ],
+     [
+      "SUPPLIER_REPORTING_ERROR: S 37(3)",
+      15
+     ],
+     [
+      "NO_ISSUE: Rule 53(1) (replaced)",
+      14
+     ],
+     [
+      "INVOICE_NOT_REPORTED: Guide 07",
+      10
+     ],
+     [
+      "REPORTED_UNDER_OTHER_GSTIN: Rule 60(7)(iia)",
+      9
+     ],
+     [
+      "REPORTED_UNDER_OTHER_GSTIN: Guide 07",
+      5
+     ],
+     [
+      "INVOICE_NOT_REPORTED: Rule 46(a) (replaced)",
+      5
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: Rule 53(1A)(c) (replaced)",
+      4
+     ],
+     [
+      "DUPLICATE_BOOKING: S 39(9) (replaced)",
+      3
+     ],
+     [
+      "INVOICE_NOT_REPORTED: Rule 46(d) (replaced)",
+      3
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: Rule 46(d) (replaced)",
+      2
+     ],
+     [
+      "BOOKS_ENTRY_ERROR: Rule 53(1A)(g) (replaced)",
+      2
+     ],
+     [
+      "MISSING_IN_BOOKS: Rule 53(1A)(g) (replaced)",
+      2
+     ],
+     [
+      "NO_ISSUE: Rule 46(d) (replaced)",
+      1
+     ],
+     [
+      "MISSING_IN_BOOKS: Rule 46(j) (replaced)",
+      1
+     ],
+     [
+      "INVOICE_NOT_REPORTED: S 37(3)",
+      1
+     ]
+    ]
+   },
    "confusions": [
     [
      "INVOICE_NOT_REPORTED -> REPORTED_UNDER_OTHER_GSTIN",
-     19
+     18
     ],
     [
      "INVOICE_NOT_REPORTED -> INSUFFICIENT_EVIDENCE",
-     7
+     9
     ],
     [
      "SUPPLIER_REPORTING_ERROR -> INSUFFICIENT_EVIDENCE",
@@ -279,14 +437,10 @@
     ],
     [
      "MISSING_IN_BOOKS -> INSUFFICIENT_EVIDENCE",
-     4
+     3
     ],
     [
      "INSUFFICIENT_EVIDENCE -> SUPPLIER_REPORTING_ERROR",
-     2
-    ],
-    [
-     "INVOICE_NOT_REPORTED -> DUPLICATE_BOOKING",
      1
     ],
     [
@@ -298,24 +452,24 @@
  },
  "differences": {
   "single minus rules": {
-   "points": 15.0,
+   "points": 14.4,
    "interval": [
-    -3.3,
-    33.3
+    -3.9,
+    32.7
    ]
   },
   "supervisor minus rules": {
-   "points": 5.2,
+   "points": 6.5,
    "interval": [
-    -14.4,
-    25.5
+    -13.1,
+    26.1
    ]
   },
   "supervisor minus single": {
-   "points": -9.8,
+   "points": -7.8,
    "interval": [
-    -19.0,
-    -1.3
+    -16.3,
+    0.7
    ]
   }
  },
