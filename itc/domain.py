@@ -90,7 +90,7 @@ CAUSES: dict[Cause, CauseInfo] = {
         "Find the bill and book it, or reject it in IMS if it is not ours.",
     ),
     Cause.INSUFFICIENT_EVIDENCE: CauseInfo(
-        "human", "Amounts or numbers differ and nobody admits the mistake, so the records do not show who is wrong.", "A person must check the paper invoice."
+        "human", "Amounts or numbers differ and nobody admits the mistake, so the records do not show who is wrong.", "Ask the supplier. Add the reply below and it is checked again, or check the files again with the bill included."
     ),
 }
 

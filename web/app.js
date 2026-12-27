@@ -130,6 +130,7 @@ function drawTop() {
         h("p", { className: "sub" }, `${run.stats.matched} of ${run.stats.invoices} purchase entries for ${month(run.stats.period)} matched on their own. `,
           run.status === "running" ? `Still working on ${left}.` : run.status === "stopped" ? `Stopped with ${left} left.` : `Unclear ones were handled by ${handled}.`,
           run.status === "recorded" && " All suppliers and invoices are made up."),
+        run.stats.unchecked?.length > 0 && h("p", { className: "sub" }, `Not checked: ${run.stats.unchecked.join(", ")}.`),
         run.status === "stopped" && h("div", { className: "actions" }, h("button", { on: { click: async () => { await api(`/runs/${run.id}/resume`, { method: "POST" }); loadRun(run.id); } } }, "Continue this run"))),
       drafts.length > 0 && h("div", { className: "card todo" },
         h("h3", {}, waiting ? `${waiting} ${waiting === 1 ? "message needs" : "messages need"} your decision` : "Every message is decided"),
@@ -215,10 +216,11 @@ async function open(id, quiet) {
 const FIELDS = [["invoice_no", "Invoice no."], ["date", "Date"], ["supplier_gstin", "Supplier GSTIN"], ["taxable", "Taxable value"], ["igst", "IGST"], ["cgst", "CGST"], ["sgst", "SGST"]];
 const clean = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "");
 // One row per field, so the two sides can be read straight across.
-function compare(left, right) {
+function compare(left, right, bills) {
   const pair = left.length === 1 && right.length === 1;
   const cols = [...(left.length ? left.map((r) => ["Our books", r]) : [["Our books", null, "Not in our purchase register"]]),
-    ...(right.length ? right.map((r, i) => [right.length > 1 ? `GSTR-2B, invoice ${i + 1}` : "GSTR-2B", r]) : [["GSTR-2B", null, "Not reported in GSTR-2B"]])];
+    ...(right.length ? right.map((r, i) => [right.length > 1 ? `GSTR-2B, invoice ${i + 1}` : "GSTR-2B", r]) : [["GSTR-2B", null, "Not reported in GSTR-2B"]]),
+    ...bills.map((r) => ["The bill", r])];
   const fields = FIELDS.filter(([k]) => !["igst", "cgst", "sgst"].includes(k) || cols.some(([, r]) => r && r[k]));
   let diffs = 0;
   const rows = fields.map(([k, label], i) => {
@@ -238,11 +240,12 @@ function compare(left, right) {
 function proofLine(r) {
   if (r.source === "note") return [`“${r.text}” `, h("small", {}, `${r.author === "supplier" ? "Supplier" : "Our accounts team"}, ${day(r.date)} (${r.id})`)];
   if (r.source === "filing") return [r.status === "Not filed" ? `GSTR-1 for ${month(r.period)} is not filed. ` : `GSTR-1 for ${month(r.period)} was filed on ${day(r.filed_on)}. `, h("small", {}, `Filing record ${r.id}`)];
-  const name = { books: "our purchase register", gstr2b: "GSTR-2B", credit_note: "GSTR-2B credit notes", ims: "IMS" }[r.source];
+  const name = { books: "our purchase register", gstr2b: "GSTR-2B", credit_note: "GSTR-2B credit notes", ims: "IMS", bill: "the bills" }[r.source];
   return [`${r.invoice_no}, ${rs(r.taxable, 2)} plus tax ${rs(r.tax, 2)}${r.source === "ims" ? `, marked ${r.detail} by our team` : ""}. `, h("small", {}, `${r.id} in ${name}`)];
 }
 // Saved answers are shown as the model wrote them. Some hit the length limit, so mark where the text stops.
 const cutOff = (t) => !t || /[.!?”"')]$/.test(t.trim()) ? t : `${t.trim()}… (the model's text was cut off here)`;
+const law = (id) => id.replace(/^S /, "Section ").replace(/^Guide .*/, "the portal guidance");
 const plain = (t) => String(t || "").replace(/\b[A-Z]+(?:_[A-Z]+)+\b/g, (k) => CAUSE[k] ? `“${CAUSE[k]}”` : k);
 function stepLine(s) {
   const p = s.payload, bad = ["rejected", "objection", "escalated", "stopped"].includes(s.kind);
@@ -255,6 +258,8 @@ function stepLine(s) {
     objection: () => `Reached a different cause: ${CAUSE[p.cause] || p.cause}. ${cutOff(p.reason) || ""}`,
     decision: () => `${{ "first answer": "Kept the first answer", "second opinion": "Went with the second opinion", neither: "Passed it to a person" }[p.chose]}. ${cutOff(p.why) || ""}`,
     escalated: () => p.reason, stopped: () => p.reason, ready: () => "Had enough facts to answer.",
+    cited: () => `${p.own_query ? "Searched" : "Searched with standard words"} “${p.query}”. ${p.fits ? `Chose ${law(p.cited)}.` : `${p.pick === "none" ? "Found no passage that fits" : `Chose ${law(p.pick)}, which does not fit this cause`}, so code used ${law(p.cited)}.`}`,
+    reply: () => `“${p.text}”`,
     message: () => p.replaced_by_template ? `Draft had a problem (${p.replaced_by_template}), so the safe template was used.` : "Wrote the message.",
   }[s.kind];
   const who = s.actor[0].toUpperCase() + s.actor.slice(1);
@@ -283,13 +288,56 @@ function detail(c) {
         h("p", { className: "note" }, h("span", { className: "tag" }, OWNERS[c.owner][0]), ` Worked out by ${BY[c.answered_by] || c.answered_by}`)),
       h("p", { className: "amount" }, h("b", {}, rs(c.rupees, 2)), "credit affected"),
       h("p", { className: "todo-line" }, h("b", {}, "What to do: "), c.info.next_step)),
-    compare(left, right),
+    compare(left, right, c.records.filter((r) => r.source === "bill")),
     h("div", { className: "pair" }, why, c.draft && message(c)),
-    c.rules.length > 0 && h("details", { className: "card" }, h("summary", {}, "The GST rule behind it"), h("ul", { className: "proof" }, c.rules.map((r) => h("li", {}, r.text + " ", h("a", { href: r.url, target: "_blank", rel: "noopener" }, r.source))))),
+    c.cause === "INSUFFICIENT_EVIDENCE" && answer(c),
+    c.law && lawCard(c),
     trace,
   ].filter(Boolean);
 }
+function lawCard(c) {
+  const l = c.law, official = l.kind === "law";
+  return card(official ? "The law behind it" : "The official guidance behind it",
+    h("p", {}, h("a", { href: l.url, target: "_blank", rel: "noopener" }, l.source), official ? `, ${l.title[0].toLowerCase()}${l.title.slice(1)}` : ""),
+    h("blockquote", {}, l.text),
+    l.why && h("p", {}, h("b", {}, "Why the agent chose it: "), cutOff(l.why)),
+    c.rules.length > 0 && official && h("p", {}, h("b", {}, "Related guidance: "), c.rules[0].text + " ", h("a", { href: c.rules[0].url, target: "_blank", rel: "noopener" }, c.rules[0].source)),
+    h("p", { className: "note" }, official ? `Official text from the tax department's site, copied on ${day(l.fetched)}. ` : "A summary. The Act and Rules do not cover this. ",
+      l.picked_by === "agent" ? "An agent searched for it and code checked that it fits this cause. " : "Picked by code from a fixed list. ", "Not tax advice."));
+}
+// A person types in what came back by mail or phone, and the case is looked at again.
+function answer(c) {
+  if (run.status === "recorded") return card("When the supplier answers", h("p", {}, "In the installed app you add the reply here, and the case is worked out again with it. This saved copy cannot do that."));
+  const text = h("textarea", { className: "short", required: true });
+  text.setAttribute("aria-label", "The reply");
+  const from = h("select", {}, h("option", { value: "supplier" }, "The supplier"), h("option", { value: "our accounts team" }, "Our accounts team"));
+  const err = h("p", { className: "error", role: "alert" });
+  const b = h("button", { type: "button", on: { click: async () => {
+    b.disabled = true; err.textContent = "";
+    try {
+      await api(`/runs/${run.id}/cases/${c.id}/reply`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.value, author: from.value }) });
+      say("Reply saved. Checking this invoice again.");
+      await settled(c.id);
+    } catch (e) { err.textContent = e.message; b.disabled = false; }
+  } } }, "Add reply and check again");
+  return card("Got an answer?", h("p", { className: "note" }, "Paste what they wrote. It is treated as a claim to check, not as an order."),
+    h("label", {}, "Who answered? ", from), text, err, h("div", { className: "actions" }, b));
+}
+async function settled(id) {
+  for (;;) {
+    run = await api(`/runs/${run.id}`);
+    if (run.status !== "running") break;
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  filter = null; show = "all"; query = ""; $("#show").value = "all"; $("#search").value = "";
+  current = id;
+  await draw();
+  $("#case").focus({ preventScroll: true });
+  const c = run.cases.find((x) => x.id === id);
+  say(`Checked again: ${CAUSE[c.cause]}`);
+}
 function message(c) {
+  const asking = c.cause === "INSUFFICIENT_EVIDENCE";
   const box = h("textarea", { value: c.draft, disabled: c.draft_status !== "waiting" });
   box.setAttribute("aria-label", "Message to the supplier");
   const err = h("p", { className: "error", role: "alert" });
@@ -302,7 +350,7 @@ function message(c) {
     } catch (e) { err.textContent = e.message; }
   };
   const more = done().some((x) => x.draft_status === "waiting");
-  return card("Message to the supplier", box, err,
+  return card(asking ? "Question to the supplier" : "Message to the supplier", box, err,
     c.draft_status === "waiting"
       ? [h("div", { className: "actions" }, h("button", { on: { click: send("approved") } }, "Approve message"), h("button", { className: "plain", on: { click: send("rejected") } }, "Reject message")),
         h("p", { className: "note" }, "You can edit it first. This demo saves your decision and never sends anything.")]

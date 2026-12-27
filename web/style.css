@@ -150,3 +150,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
   th, td { padding: 8px 6px; font-size: 15px; } tbody th .tag { display: table; margin: 0; }
   .step button { padding: 8px 12px; }
 }
+
+/* The quoted law, and the reply box */
+blockquote { margin: .6rem 0; padding: .2rem 0 .2rem 1rem; border-left: 3px solid var(--main); max-width: 75ch; }
+textarea.short { min-height: 6rem; margin-top: .6rem; }

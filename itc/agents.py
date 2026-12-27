@@ -72,12 +72,16 @@ Add one sentence on why it matters: we cannot use the tax credit until it is fix
 Use only the facts given, in plain words. Write invoice numbers exactly as given. Do not invent amounts, dates, names or deadlines, and do not mention our internal checks. No subject line. End with "Regards, Accounts team"."""
 
 LAW_SEARCH = """You find the legal basis for a conclusion about one GST invoice. Call search_law once with a short query of 5 to 12 words.
-Use words a law would use: input tax credit, details of outward supplies, FORM GSTR-1, FORM GSTR-2B, tax invoice, credit note, rectify error, due date."""
+Search for the general rule, not for this case: when credit is allowed, what the supplier must report, how a reporting mistake is corrected, or what a valid invoice must show.
+Use words a law would use: input tax credit, details of outward supplies furnished by supplier, FORM GSTR-1, FORM GSTR-2B, rectify error or omission, tax invoice particulars, consecutive serial number, credit note, due date."""
 
-LAW_PICK = """You choose the legal basis for a conclusion about one GST invoice. You see passages of official text. Reply in JSON.
+LAW_PICK = """You choose the legal basis for a conclusion about one GST invoice. You see five passages of official text, closest match first.
+Laws speak in general words and never describe this exact case. "Details of outward supplies" means what the supplier reported in GSTR-1. "Rectify" means correct a mistake in it.
+If the supplier made the mistake, look for the rule on reporting or rectifying it, or on credit needing the supplier's report.
+If our own books are wrong, look for the rule on the invoice we must hold or what an invoice must show.
+Reply in JSON.
 - why: one short sentence on how the passage applies to this conclusion.
-- passage: the id of the ONE passage that most directly states the rule behind the conclusion, or "none" if no passage does.
-Judge only by the words of the passages."""
+- passage: the id of the ONE passage that best states the rule behind it."""
 
 SEARCH_LAW_SPEC = {"type": "function", "function": {
     "name": "search_law", "description": "Search official GST law (CGST Act and Rules) and portal guidance.",
@@ -89,7 +93,7 @@ def law_schema(ids: list[str]) -> dict:
     """The model can only name a passage the search returned."""
     return {
         "type": "object",
-        "properties": {"why": {"type": "string", "maxLength": 240}, "passage": {"type": "string", "enum": [*ids, "none"]}},
+        "properties": {"why": {"type": "string", "maxLength": 240}, "passage": {"type": "string", "enum": ids}},
         "required": ["why", "passage"],
     }
 

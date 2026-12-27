@@ -33,5 +33,125 @@
     "How long can an invoice number be?"
    ]
   }
+ },
+ "embedding all-minilm": {
+  "first_set": {
+   "questions": 34,
+   "hit_at_1": 12,
+   "hit_at_3": 17,
+   "hit_at_5": 22,
+   "not_in_top_5": [
+    "Can I claim credit if my vendor never uploaded the bill?",
+    "What if the supplier did not pay the tax to the government?",
+    "By which day of the month must a seller report its sales?",
+    "How does a seller correct a mistake in sales already reported?",
+    "Until when can a wrong invoice be rectified?",
+    "Do amendments made through GSTR-1A reach my GSTR-2B?",
+    "Does a bill have to show the buyer's GSTIN?",
+    "Is credit allowed if some details are missing on the invoice?",
+    "Can we claim GST on food and catering?",
+    "Can I claim tax on gifts given to customers?",
+    "I changed my mind about an invoice after the 14th, what now?",
+    "Do QRMP taxpayers get a statement in the first month?"
+   ]
+  },
+  "fresh_set": {
+   "questions": 20,
+   "hit_at_1": 2,
+   "hit_at_3": 10,
+   "hit_at_5": 12,
+   "not_in_top_5": [
+    "Supplier forgot to put our invoice in his return. Can we still take ITC?",
+    "Our vendor has not deposited the GST he collected. Do we lose the credit?",
+    "Seller skipped the previous month's GSTR-1. Can he file this month's?",
+    "The invoice charged too little tax. Which document corrects that?",
+    "Is club membership eligible for credit?",
+    "Quarterly supplier used the IFF. Will it be in my GSTR-2B?",
+    "Can the credit be taken when tax was paid because of fraud?",
+    "I accepted an invoice after GSTR-2B came out. Do I need to recompute?"
+   ]
+  }
+ },
+ "merged all-minilm": {
+  "first_set": {
+   "questions": 34,
+   "hit_at_1": 15,
+   "hit_at_3": 25,
+   "hit_at_5": 25,
+   "not_in_top_5": [
+    "What if the supplier did not pay the tax to the government?",
+    "By which day of the month must a seller report its sales?",
+    "Until when can a wrong invoice be rectified?",
+    "When can a supplier issue a credit note?",
+    "When is a debit note needed?",
+    "Does a bill have to show the buyer's GSTIN?",
+    "Is credit allowed if some details are missing on the invoice?",
+    "Can I claim tax on gifts given to customers?",
+    "I changed my mind about an invoice after the 14th, what now?"
+   ]
+  },
+  "fresh_set": {
+   "questions": 20,
+   "hit_at_1": 4,
+   "hit_at_3": 18,
+   "hit_at_5": 18,
+   "not_in_top_5": [
+    "Seller skipped the previous month's GSTR-1. Can he file this month's?",
+    "The invoice charged too little tax. Which document corrects that?"
+   ]
+  }
+ },
+ "embedding embeddinggemma": {
+  "first_set": {
+   "questions": 34,
+   "hit_at_1": 18,
+   "hit_at_3": 24,
+   "hit_at_5": 27,
+   "not_in_top_5": [
+    "What if the supplier did not pay the tax to the government?",
+    "By which day of the month must a seller report its sales?",
+    "How does a seller correct a mistake in sales already reported?",
+    "Do amendments made through GSTR-1A reach my GSTR-2B?",
+    "Does a bill have to show the buyer's GSTIN?",
+    "Is credit allowed if some details are missing on the invoice?",
+    "Can I claim tax on gifts given to customers?"
+   ]
+  },
+  "fresh_set": {
+   "questions": 20,
+   "hit_at_1": 11,
+   "hit_at_3": 13,
+   "hit_at_5": 17,
+   "not_in_top_5": [
+    "Supplier forgot to put our invoice in his return. Can we still take ITC?",
+    "Seller skipped the previous month's GSTR-1. Can he file this month's?",
+    "Goods were returned by us. What should the supplier issue?"
+   ]
+  }
+ },
+ "merged embeddinggemma": {
+  "first_set": {
+   "questions": 34,
+   "hit_at_1": 18,
+   "hit_at_3": 26,
+   "hit_at_5": 29,
+   "not_in_top_5": [
+    "What if the supplier did not pay the tax to the government?",
+    "By which day of the month must a seller report its sales?",
+    "When can a supplier issue a credit note?",
+    "When is a debit note needed?",
+    "Can I claim tax on gifts given to customers?"
+   ]
+  },
+  "fresh_set": {
+   "questions": 20,
+   "hit_at_1": 10,
+   "hit_at_3": 15,
+   "hit_at_5": 18,
+   "not_in_top_5": [
+    "Supplier forgot to put our invoice in his return. Can we still take ITC?",
+    "Seller skipped the previous month's GSTR-1. Can he file this month's?"
+   ]
+  }
  }
 }

@@ -54,6 +54,24 @@ def test_upload_to_approval(client, mode):
     assert after["draft_status"] == "approved" and after["decisions"][0]["text"].endswith("Thanks")
 
 
+def test_reply_from_the_page(client):
+    c, folder = client
+    run = wait(c, send(c, folder, "rules").json()["id"])
+    case = next(x for x in run["cases"] if x["cause"] == "INSUFFICIENT_EVIDENCE")
+    url = f"/api/runs/{run['id']}/cases/{case['id']}"
+    assert c.post(f"{url}/reply", json={"text": " "}).status_code == 422
+    assert c.post(f"{url}/reply", json={"text": "x", "author": "boss"}).status_code == 422
+    assert c.post(f"{url}/reply", json={"text": "Our return shows the wrong value. We will amend it."}).json() == {"ok": True}
+    wait(c, run["id"])
+    after = c.get(url).json()
+    assert any("wrong value" in r.get("text", "") for r in after["records"]) and after["steps"][-1]["kind"] == "finding"
+    settled = next(x for x in run["cases"] if x["cause"] == "SUPPLIER_NOT_FILED")
+    assert c.post(f"/api/runs/{run['id']}/cases/{settled['id']}/reply", json={"text": "x"}).status_code == 409
+    law = c.get(f"/api/runs/{run['id']}/cases/{settled['id']}").json()["law"]
+    assert law["source"] == "CGST Act 2017, Section 37(1)" and law["text"] and law["fetched"]
+    assert "Section 37(1)" in c.get(f"/api/runs/{run['id']}/export.csv").text
+
+
 def test_upload_errors_are_clear(client):
     c, folder = client
     r = send(c, folder, "rules", skip=("gstr2b.json",))
